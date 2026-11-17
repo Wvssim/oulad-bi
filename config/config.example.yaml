@@ -1,0 +1,27 @@
+# Copier ce fichier en config/config.yaml et adapter les valeurs.
+# config/config.yaml est ignoré par Git (voir .gitignore) : aucune valeur
+# sensible ne doit se trouver ici. Les secrets de connexion vivent dans .env.
+
+chemins:
+  donnees_brutes: "data/raw"        # zone brute : CSV OULAD déposés tels quels, jamais modifiés
+  donnees_parquet: "data/parquet"   # fichiers convertis en Parquet (studentVle en particulier)
+  rejets: "data/rejects"            # lignes écartées pendant l'ETL, avec motif
+  logs: "logs"
+
+base_de_donnees:
+  moteur: "postgresql"
+  hote: "localhost"
+  port: 5432
+  nom: "oulad_dwh"
+  schema_raw: "raw"
+  schema_staging: "stg"
+  schema_entrepot: "dwh"
+  # utilisateur / mot de passe : définis dans .env (DB_USER, DB_PASSWORD)
+
+etl:
+  taille_bloc_studentvle: 500000    # nombre de lignes lues par bloc pour studentVle (10,7 M lignes)
+  rejouable: true                   # toute relance doit être idempotente, sans doublon
+
+journalisation:
+  niveau: "INFO"
+  fichier: "logs/etl.log"
