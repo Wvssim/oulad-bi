@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OULAD — Suivi des performances universitaires (aperçu local)</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f9f9f9;
+    --panel: #ffffff;
+    --fg: #191919;
+    --fg-muted: #666666;
+    --border: #e7e7e7;
+    --grid: #e7e7e7;
+    --axis: #c2c2c2;
+    --c1: #257de0; /* Distinction */
+    --c2: #f47230; /* Pass */
+    --c3: #00b894; /* Fail */
+    --c4: #f2a600; /* Withdrawn */
+    --tooltip-bg: #ffffff;
+    --tooltip-border: rgba(11,11,11,0.10);
+    --tooltip-shadow: 0 4px 16px rgba(0,0,0,0.12);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #0b0b0b;
+      --panel: #191919;
+      --fg: #efefef;
+      --fg-muted: #9c9c9c;
+      --border: #303030;
+      --grid: #303030;
+      --axis: #474747;
+      --c1: #338ced;
+      --c2: #e76624;
+      --c3: #00a888;
+      --c4: #d28e05;
+      --tooltip-bg: #222222;
+      --tooltip-border: rgba(255,255,255,0.10);
+      --tooltip-shadow: 0 4px 16px rgba(0,0,0,0.4);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  [hidden] { display: none !important; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+    font-size: 14px;
+  }
+  .wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px max(16px, env(safe-area-inset-left, 0px)) 48px max(16px, env(safe-area-inset-right, 0px));
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  h1 {
+    font-size: 1.6rem;
+    font-weight: 600;
+    margin: 0 0 4px 0;
+    text-wrap: balance;
+  }
+  .sub {
+    color: var(--fg-muted);
+    max-width: 65ch;
+    margin: 0;
+  }
+  .badge-local {
+    display: inline-block;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--fg-muted);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 2px 10px;
+    margin-bottom: 10px;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 4px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    font: inherit;
+    color: var(--fg-muted);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 10px 6px;
+    cursor: pointer;
+  }
+  .tab-btn[aria-selected="true"] {
+    color: var(--fg);
+    font-weight: 600;
+    border-bottom-color: var(--fg);
+  }
+  .tab-btn:hover { color: var(--fg); }
+
+  .panel { display: flex; flex-direction: column; gap: 20px; }
+
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    min-width: 0;
+  }
+  .kpi-label {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--fg-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+  }
+  .kpi-value {
+    display: block;
+    font-size: 1.7rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-note { font-size: 0.72rem; color: var(--fg-muted); }
+
+  .chart-card h2 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 0 0 4px 0;
+  }
+  .chart-note { font-size: 0.78rem; color: var(--fg-muted); margin: 0 0 8px 0; }
+  .chart-box { position: relative; min-width: 0; }
+
+  .chart-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+  }
+
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.78rem; color: var(--fg-muted); margin-bottom: 8px; }
+  .legend .item { display: inline-flex; align-items: center; }
+  .legend .swatch { width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; display: inline-block; }
+
+  svg text { font-family: inherit; }
+  .axis-label { fill: var(--fg-muted); font-size: 11px; }
+  .bar-value { fill: var(--fg-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .axis-line { stroke: var(--axis); }
+  .gridline { stroke: var(--grid); stroke-width: 1; }
+
+  .tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: var(--tooltip-bg);
+    border: 1px solid var(--tooltip-border);
+    box-shadow: var(--tooltip-shadow);
+    color: var(--fg);
+    font-size: 0.78rem;
+    padding: 4px 8px;
+    border-radius: 6px;
+    opacity: 0;
+    transition: opacity 0.1s;
+    white-space: nowrap;
+    z-index: 5;
+  }
+
+  footer {
+    font-size: 0.78rem;
+    color: var(--fg-muted);
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+  }
+
+  @media (max-width: 480px) {
+    h1 { font-size: 1.3rem; }
+    .kpi-value { font-size: 1.4rem; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="badge-local">Aperçu local — fichier HTML statique, aucun serveur</span>
+    <h1>OULAD — Suivi des performances universitaires</h1>
+    <p class="sub">Open University Learning Analytics Dataset : 7 modules, 22 présentations, 28&nbsp;785 étudiants. Réussite, abandon, engagement sur la plateforme et résultats aux évaluations.</p>
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn" data-tab="apercu" role="tab" aria-selected="true">Aperçu</button>
+      <button class="tab-btn" data-tab="reussite" role="tab" aria-selected="false">Réussite &amp; abandon</button>
+      <button class="tab-btn" data-tab="engagement" role="tab" aria-selected="false">Engagement</button>
+      <button class="tab-btn" data-tab="evaluations" role="tab" aria-selected="false">Évaluations</button>
+    </nav>
+  </header>
+
+  <section id="tab-apercu" class="panel">
+    <div class="kpi-row">
+      <div class="card"><span class="kpi-label">Étudiants uniques</span><span class="kpi-value" id="kpi-etudiants">—</span></div>
+      <div class="card"><span class="kpi-label">Inscriptions</span><span class="kpi-value" id="kpi-inscriptions">—</span><span class="kpi-note">étudiant × module × présentation</span></div>
+      <div class="card"><span class="kpi-label">Modules</span><span class="kpi-value" id="kpi-modules">—</span></div>
+      <div class="card"><span class="kpi-label">Présentations</span><span class="kpi-value" id="kpi-presentations">—</span></div>
+    </div>
+    <div class="card chart-card">
+      <h2>Répartition des résultats finaux</h2>
+      <p class="chart-note">Toutes présentations confondues, 2013-2014.</p>
+      <div class="chart-box" id="chart-resultats-globaux" style="height:260px"></div>
+    </div>
+  </section>
+
+  <section id="tab-reussite" class="panel" hidden>
+    <div class="card chart-card">
+      <h2>Résultats par module</h2>
+      <p class="chart-note">Nombre d'étudiants par issue finale, pour chacun des 7 modules.</p>
+      <div class="chart-box" id="chart-par-module" style="height:320px"></div>
+    </div>
+    <div class="chart-grid">
+      <div class="card chart-card"><h2>Par tranche d'âge</h2><div class="chart-box" id="chart-age" style="height:260px"></div></div>
+      <div class="card chart-card"><h2>Par genre</h2><div class="chart-box" id="chart-genre" style="height:260px"></div></div>
+      <div class="card chart-card"><h2>Par situation de handicap déclarée</h2><div class="chart-box" id="chart-handicap" style="height:260px"></div></div>
+    </div>
+  </section>
+
+  <section id="tab-engagement" class="panel" hidden>
+    <div class="card chart-card">
+      <h2>Clics sur la plateforme (VLE) par jour relatif</h2>
+      <p class="chart-note">Jour 0 = début de la présentation. Toutes présentations confondues ; somme des clics quotidiens (sum_click).</p>
+      <div class="chart-box" id="chart-engagement-jour" style="height:300px"></div>
+    </div>
+    <div class="card chart-card">
+      <h2>Clics moyens par étudiant, selon le résultat final</h2>
+      <p class="chart-note">Total de clics VLE cumulés sur la présentation, moyenné par étudiant.</p>
+      <div class="chart-box" id="chart-engagement-resultat" style="height:260px"></div>
+    </div>
+  </section>
+
+  <section id="tab-evaluations" class="panel" hidden>
+    <div class="kpi-row">
+      <div class="card"><span class="kpi-label">Score moyen</span><span class="kpi-value" id="kpi-score-moyen">—</span></div>
+      <div class="card"><span class="kpi-label">Score médian</span><span class="kpi-value" id="kpi-score-median">—</span></div>
+      <div class="card"><span class="kpi-label">Soumissions tardives</span><span class="kpi-value" id="kpi-tardives">—</span><span class="kpi-note">rendues après la date limite</span></div>
+    </div>
+    <div class="card chart-card">
+      <h2>Distribution des scores aux évaluations</h2>
+      <p class="chart-note">Scores regroupés par tranches de 10 points (hors examens finaux, non notés dans studentAssessment).</p>
+      <div class="chart-box" id="chart-scores" style="height:300px"></div>
+    </div>
+  </section>
+
+  <footer>
+    Source : Open University Learning Analytics Dataset (OULAD), CC-BY 4.0. Agrégats calculés avec DuckDB à partir des 7 fichiers bruts (10,9 M lignes). Fichier généré par <code>scripts/generer_apercu_local.py</code> — à régénérer après chaque rafraîchissement des données brutes.
+  </footer>
+</div>
+
+<script>
+var DATA = {"kpi": {"etudiants_uniques": 28785, "inscriptions": 32593, "modules": 7, "presentations": 22, "score_moyen": 75.8, "score_median": 80.0, "pct_soumissions_tardives": 28.8}, "resultats_globaux": {"Distinction": 3024, "Pass": 12361, "Fail": 7052, "Withdrawn": 10156}, "resultats_par_module": {"AAA": {"Distinction": 44, "Pass": 487, "Fail": 91, "Withdrawn": 126}, "BBB": {"Distinction": 677, "Pass": 3077, "Fail": 1767, "Withdrawn": 2388}, "CCC": {"Distinction": 498, "Pass": 1180, "Fail": 781, "Withdrawn": 1975}, "DDD": {"Distinction": 383, "Pass": 2227, "Fail": 1412, "Withdrawn": 2250}, "EEE": {"Distinction": 356, "Pass": 1294, "Fail": 562, "Withdrawn": 722}, "FFF": {"Distinction": 670, "Pass": 2978, "Fail": 1711, "Withdrawn": 2403}, "GGG": {"Distinction": 396, "Pass": 1118, "Fail": 728, "Withdrawn": 292}}, "resultats_par_age": {"35-55": {"Distinction": 1120, "Pass": 3800, "Fail": 1792, "Withdrawn": 2721}, "0-35": {"Distinction": 1863, "Pass": 8469, "Fail": 5231, "Withdrawn": 7381}, "55<=": {"Distinction": 41, "Pass": 92, "Fail": 29, "Withdrawn": 54}}, "resultats_par_genre": {"M": {"Distinction": 1630, "Pass": 6626, "Fail": 3949, "Withdrawn": 5670}, "F": {"Distinction": 1394, "Pass": 5735, "Fail": 3103, "Withdrawn": 4486}}, "resultats_par_handicap": {"N": {"Distinction": 2801, "Pass": 11377, "Fail": 6340, "Withdrawn": 8911}, "Y": {"Distinction": 223, "Pass": 984, "Fail": 712, "Withdrawn": 1245}}, "engagement_par_jour": [{"jour": -14, "clics": 57451, "etudiants_actifs": 3143}, {"jour": -13, "clics": 64594, "etudiants_actifs": 3447}, {"jour": -12, "clics": 73305, "etudiants_actifs": 4241}, {"jour": -11, "clics": 91747, "etudiants_actifs": 4847}, {"jour": -10, "clics": 113693, "etudiants_actifs": 5442}, {"jour": -9, "clics": 141938, "etudiants_actifs": 6635}, {"jour": -8, "clics": 103273, "etudiants_actifs": 5699}, {"jour": -7, "clics": 98018, "etudiants_actifs": 4958}, {"jour": -6, "clics": 116976, "etudiants_actifs": 5794}, {"jour": -5, "clics": 159826, "etudiants_actifs": 7784}, {"jour": -4, "clics": 155704, "etudiants_actifs": 7622}, {"jour": -3, "clics": 152065, "etudiants_actifs": 7436}, {"jour": -2, "clics": 169776, "etudiants_actifs": 7614}, {"jour": -1, "clics": 172876, "etudiants_actifs": 7574}, {"jour": 0, "clics": 265657, "etudiants_actifs": 8932}, {"jour": 1, "clics": 289804, "etudiants_actifs": 9381}, {"jour": 2, "clics": 366076, "etudiants_actifs": 11925}, {"jour": 3, "clics": 326056, "etudiants_actifs": 11329}, {"jour": 4, "clics": 293464, "etudiants_actifs": 10672}, {"jour": 5, "clics": 261456, "etudiants_actifs": 10071}, {"jour": 6, "clics": 210564, "etudiants_actifs": 8827}, {"jour": 7, "clics": 205249, "etudiants_actifs": 8202}, {"jour": 8, "clics": 262223, "etudiants_actifs": 9224}, {"jour": 9, "clics": 308619, "etudiants_actifs": 11290}, {"jour": 10, "clics": 285611, "etudiants_actifs": 10832}, {"jour": 11, "clics": 268622, "etudiants_actifs": 10396}, {"jour": 12, "clics": 243643, "etudiants_actifs": 9748}, {"jour": 13, "clics": 223681, "etudiants_actifs": 8743}, {"jour": 14, "clics": 236630, "etudiants_actifs": 8300}, {"jour": 15, "clics": 325280, "etudiants_actifs": 9772}, {"jour": 16, "clics": 397216, "etudiants_actifs": 12111}, {"jour": 17, "clics": 403888, "etudiants_actifs": 12452}, {"jour": 18, "clics": 427217, "etudiants_actifs": 12774}, {"jour": 19, "clics": 308637, "etudiants_actifs": 11167}, {"jour": 20, "clics": 208212, "etudiants_actifs": 9153}, {"jour": 21, "clics": 200182, "etudiants_actifs": 8130}, {"jour": 22, "clics": 268366, "etudiants_actifs": 9767}, {"jour": 23, "clics": 306668, "etudiants_actifs": 11831}, {"jour": 24, "clics": 276792, "etudiants_actifs": 11379}, {"jour": 25, "clics": 239816, "etudiants_actifs": 10646}, {"jour": 26, "clics": 201988, "etudiants_actifs": 9554}, {"jour": 27, "clics": 169786, "etudiants_actifs": 8404}, {"jour": 28, "clics": 164380, "etudiants_actifs": 7697}, {"jour": 29, "clics": 218767, "etudiants_actifs": 9178}, {"jour": 30, "clics": 267265, "etudiants_actifs": 11353}, {"jour": 31, "clics": 257568, "etudiants_actifs": 10951}, {"jour": 32, "clics": 237312, "etudiants_actifs": 10554}, {"jour": 33, "clics": 205138, "etudiants_actifs": 9488}, {"jour": 34, "clics": 154904, "etudiants_actifs": 7914}, {"jour": 35, "clics": 145459, "etudiants_actifs": 6979}, {"jour": 36, "clics": 170966, "etudiants_actifs": 7892}, {"jour": 37, "clics": 210138, "etudiants_actifs": 9936}, {"jour": 38, "clics": 198993, "etudiants_actifs": 9708}, {"jour": 39, "clics": 188017, "etudiants_actifs": 9263}, {"jour": 40, "clics": 178891, "etudiants_actifs": 8814}, {"jour": 41, "clics": 136437, "etudiants_actifs": 7449}, {"jour": 42, "clics": 140873, "etudiants_actifs": 6733}, {"jour": 43, "clics": 188863, "etudiants_actifs": 7902}, {"jour": 44, "clics": 220441, "etudiants_actifs": 9979}, {"jour": 45, "clics": 220844, "etudiants_actifs": 10037}, {"jour": 46, "clics": 228576, "etudiants_actifs": 10165}, {"jour": 47, "clics": 204520, "etudiants_actifs": 9233}, {"jour": 48, "clics": 146389, "etudiants_actifs": 7481}, {"jour": 49, "clics": 156032, "etudiants_actifs": 6996}, {"jour": 50, "clics": 204418, "etudiants_actifs": 8444}, {"jour": 51, "clics": 243143, "etudiants_actifs": 10538}, {"jour": 52, "clics": 218765, "etudiants_actifs": 10023}, {"jour": 53, "clics": 192537, "etudiants_actifs": 9428}, {"jour": 54, "clics": 154423, "etudiants_actifs": 8069}, {"jour": 55, "clics": 118225, "etudiants_actifs": 6583}, {"jour": 56, "clics": 103117, "etudiants_actifs": 5688}, {"jour": 57, "clics": 121428, "etudiants_actifs": 6463}, {"jour": 58, "clics": 155124, "etudiants_actifs": 8445}, {"jour": 59, "clics": 152026, "etudiants_actifs": 8296}, {"jour": 60, "clics": 148792, "etudiants_actifs": 8106}, {"jour": 61, "clics": 138087, "etudiants_actifs": 7675}, {"jour": 62, "clics": 111500, "etudiants_actifs": 6531}, {"jour": 63, "clics": 108879, "etudiants_actifs": 5516}, {"jour": 64, "clics": 145015, "etudiants_actifs": 6573}, {"jour": 65, "clics": 186757, "etudiants_actifs": 8280}, {"jour": 66, "clics": 200042, "etudiants_actifs": 8148}, {"jour": 67, "clics": 211238, "etudiants_actifs": 7979}, {"jour": 68, "clics": 127689, "etudiants_actifs": 6936}, {"jour": 69, "clics": 82296, "etudiants_actifs": 5174}, {"jour": 70, "clics": 76473, "etudiants_actifs": 4358}, {"jour": 71, "clics": 91152, "etudiants_actifs": 4963}, {"jour": 72, "clics": 114147, "etudiants_actifs": 6327}, {"jour": 73, "clics": 110121, "etudiants_actifs": 6000}, {"jour": 74, "clics": 98922, "etudiants_actifs": 5324}, {"jour": 75, "clics": 85902, "etudiants_actifs": 4712}, {"jour": 76, "clics": 70248, "etudiants_actifs": 4312}, {"jour": 77, "clics": 66492, "etudiants_actifs": 3918}, {"jour": 78, "clics": 88812, "etudiants_actifs": 4658}, {"jour": 79, "clics": 100500, "etudiants_actifs": 5508}, {"jour": 80, "clics": 90368, "etudiants_actifs": 5046}, {"jour": 81, "clics": 80768, "etudiants_actifs": 4606}, {"jour": 82, "clics": 73622, "etudiants_actifs": 4501}, {"jour": 83, "clics": 77450, "etudiants_actifs": 4670}, {"jour": 84, "clics": 93065, "etudiants_actifs": 4723}, {"jour": 85, "clics": 112799, "etudiants_actifs": 5600}, {"jour": 86, "clics": 140645, "etudiants_actifs": 7024}, {"jour": 87, "clics": 131774, "etudiants_actifs": 6653}, {"jour": 88, "clics": 120453, "etudiants_actifs": 6511}, {"jour": 89, "clics": 122854, "etudiants_actifs": 6347}, {"jour": 90, "clics": 110302, "etudiants_actifs": 5728}, {"jour": 91, "clics": 112837, "etudiants_actifs": 5343}, {"jour": 92, "clics": 139205, "etudiants_actifs": 6128}, {"jour": 93, "clics": 163939, "etudiants_actifs": 7665}, {"jour": 94, "clics": 161338, "etudiants_actifs": 7953}, {"jour": 95, "clics": 160874, "etudiants_actifs": 7685}, {"jour": 96, "clics": 150083, "etudiants_actifs": 7026}, {"jour": 97, "clics": 104153, "etudiants_actifs": 5648}, {"jour": 98, "clics": 101295, "etudiants_actifs": 5099}, {"jour": 99, "clics": 126697, "etudiants_actifs": 6099}, {"jour": 100, "clics": 155272, "etudiants_actifs": 7534}, {"jour": 101, "clics": 142781, "etudiants_actifs": 7256}, {"jour": 102, "clics": 131547, "etudiants_actifs": 7059}, {"jour": 103, "clics": 115842, "etudiants_actifs": 6373}, {"jour": 104, "clics": 97975, "etudiants_actifs": 5481}, {"jour": 105, "clics": 95404, "etudiants_actifs": 5014}, {"jour": 106, "clics": 120337, "etudiants_actifs": 5978}, {"jour": 107, "clics": 145226, "etudiants_actifs": 7692}, {"jour": 108, "clics": 145729, "etudiants_actifs": 7558}, {"jour": 109, "clics": 136586, "etudiants_actifs": 7397}, {"jour": 110, "clics": 120093, "etudiants_actifs": 6745}, {"jour": 111, "clics": 94294, "etudiants_actifs": 5624}, {"jour": 112, "clics": 95095, "etudiants_actifs": 5016}, {"jour": 113, "clics": 117794, "etudiants_actifs": 5678}, {"jour": 114, "clics": 146333, "etudiants_actifs": 7345}, {"jour": 115, "clics": 151515, "etudiants_actifs": 7516}, {"jour": 116, "clics": 145987, "etudiants_actifs": 7492}, {"jour": 117, "clics": 128619, "etudiants_actifs": 6650}, {"jour": 118, "clics": 96377, "etudiants_actifs": 5416}, {"jour": 119, "clics": 95794, "etudiants_actifs": 4993}, {"jour": 120, "clics": 125978, "etudiants_actifs": 5900}, {"jour": 121, "clics": 160664, "etudiants_actifs": 7638}, {"jour": 122, "clics": 154870, "etudiants_actifs": 7603}, {"jour": 123, "clics": 157115, "etudiants_actifs": 7678}, {"jour": 124, "clics": 144633, "etudiants_actifs": 6954}, {"jour": 125, "clics": 102916, "etudiants_actifs": 5493}, {"jour": 126, "clics": 116337, "etudiants_actifs": 5249}, {"jour": 127, "clics": 152622, "etudiants_actifs": 6366}, {"jour": 128, "clics": 196905, "etudiants_actifs": 8028}, {"jour": 129, "clics": 198788, "etudiants_actifs": 7913}, {"jour": 130, "clics": 198093, "etudiants_actifs": 8004}, {"jour": 131, "clics": 162172, "etudiants_actifs": 7262}, {"jour": 132, "clics": 114282, "etudiants_actifs": 5487}, {"jour": 133, "clics": 125407, "etudiants_actifs": 5133}, {"jour": 134, "clics": 163673, "etudiants_actifs": 6034}, {"jour": 135, "clics": 215011, "etudiants_actifs": 7755}, {"jour": 136, "clics": 200139, "etudiants_actifs": 7456}, {"jour": 137, "clics": 188806, "etudiants_actifs": 7149}, {"jour": 138, "clics": 151667, "etudiants_actifs": 6647}, {"jour": 139, "clics": 124862, "etudiants_actifs": 5694}, {"jour": 140, "clics": 130768, "etudiants_actifs": 5159}, {"jour": 141, "clics": 170680, "etudiants_actifs": 6212}, {"jour": 142, "clics": 201498, "etudiants_actifs": 7631}, {"jour": 143, "clics": 206424, "etudiants_actifs": 7510}, {"jour": 144, "clics": 200082, "etudiants_actifs": 7261}, {"jour": 145, "clics": 153841, "etudiants_actifs": 6926}, {"jour": 146, "clics": 125734, "etudiants_actifs": 6005}, {"jour": 147, "clics": 127332, "etudiants_actifs": 5207}, {"jour": 148, "clics": 159927, "etudiants_actifs": 6130}, {"jour": 149, "clics": 191340, "etudiants_actifs": 7693}, {"jour": 150, "clics": 181502, "etudiants_actifs": 7535}, {"jour": 151, "clics": 181156, "etudiants_actifs": 7536}, {"jour": 152, "clics": 166706, "etudiants_actifs": 6813}, {"jour": 153, "clics": 113433, "etudiants_actifs": 5421}, {"jour": 154, "clics": 119130, "etudiants_actifs": 4759}, {"jour": 155, "clics": 145927, "etudiants_actifs": 5575}, {"jour": 156, "clics": 179168, "etudiants_actifs": 7315}, {"jour": 157, "clics": 166648, "etudiants_actifs": 7156}, {"jour": 158, "clics": 168727, "etudiants_actifs": 7092}, {"jour": 159, "clics": 138457, "etudiants_actifs": 6482}, {"jour": 160, "clics": 102185, "etudiants_actifs": 5161}, {"jour": 161, "clics": 94833, "etudiants_actifs": 4631}, {"jour": 162, "clics": 122404, "etudiants_actifs": 5527}, {"jour": 163, "clics": 161598, "etudiants_actifs": 7216}, {"jour": 164, "clics": 164529, "etudiants_actifs": 7260}, {"jour": 165, "clics": 166960, "etudiants_actifs": 7288}, {"jour": 166, "clics": 132584, "etudiants_actifs": 6363}, {"jour": 167, "clics": 86568, "etudiants_actifs": 4809}, {"jour": 168, "clics": 83587, "etudiants_actifs": 4214}, {"jour": 169, "clics": 106488, "etudiants_actifs": 5062}, {"jour": 170, "clics": 135064, "etudiants_actifs": 6609}, {"jour": 171, "clics": 122855, "etudiants_actifs": 6124}, {"jour": 172, "clics": 119095, "etudiants_actifs": 5828}, {"jour": 173, "clics": 100099, "etudiants_actifs": 5156}, {"jour": 174, "clics": 73511, "etudiants_actifs": 4116}, {"jour": 175, "clics": 67862, "etudiants_actifs": 3560}, {"jour": 176, "clics": 80109, "etudiants_actifs": 3952}, {"jour": 177, "clics": 108305, "etudiants_actifs": 5391}, {"jour": 178, "clics": 104680, "etudiants_actifs": 5167}, {"jour": 179, "clics": 103209, "etudiants_actifs": 4930}, {"jour": 180, "clics": 88531, "etudiants_actifs": 4464}, {"jour": 181, "clics": 72407, "etudiants_actifs": 3818}, {"jour": 182, "clics": 70692, "etudiants_actifs": 3396}, {"jour": 183, "clics": 88112, "etudiants_actifs": 3868}, {"jour": 184, "clics": 110899, "etudiants_actifs": 4974}, {"jour": 185, "clics": 101875, "etudiants_actifs": 5029}, {"jour": 186, "clics": 95405, "etudiants_actifs": 4821}, {"jour": 187, "clics": 87581, "etudiants_actifs": 4619}, {"jour": 188, "clics": 75820, "etudiants_actifs": 3788}, {"jour": 189, "clics": 76455, "etudiants_actifs": 3432}, {"jour": 190, "clics": 95249, "etudiants_actifs": 4146}, {"jour": 191, "clics": 114330, "etudiants_actifs": 5234}, {"jour": 192, "clics": 115191, "etudiants_actifs": 5238}, {"jour": 193, "clics": 119623, "etudiants_actifs": 5419}, {"jour": 194, "clics": 125153, "etudiants_actifs": 5231}, {"jour": 195, "clics": 92415, "etudiants_actifs": 4301}, {"jour": 196, "clics": 92863, "etudiants_actifs": 3977}, {"jour": 197, "clics": 119144, "etudiants_actifs": 4634}, {"jour": 198, "clics": 144188, "etudiants_actifs": 5886}, {"jour": 199, "clics": 143129, "etudiants_actifs": 6055}, {"jour": 200, "clics": 128358, "etudiants_actifs": 5779}, {"jour": 201, "clics": 111500, "etudiants_actifs": 4930}, {"jour": 202, "clics": 86429, "etudiants_actifs": 4182}, {"jour": 203, "clics": 94809, "etudiants_actifs": 3889}, {"jour": 204, "clics": 115732, "etudiants_actifs": 4445}, {"jour": 205, "clics": 145191, "etudiants_actifs": 5691}, {"jour": 206, "clics": 173661, "etudiants_actifs": 6272}, {"jour": 207, "clics": 165147, "etudiants_actifs": 6111}, {"jour": 208, "clics": 141660, "etudiants_actifs": 5469}, {"jour": 209, "clics": 103923, "etudiants_actifs": 4577}, {"jour": 210, "clics": 105020, "etudiants_actifs": 4016}, {"jour": 211, "clics": 130606, "etudiants_actifs": 4217}, {"jour": 212, "clics": 162983, "etudiants_actifs": 5401}, {"jour": 213, "clics": 184127, "etudiants_actifs": 5979}, {"jour": 214, "clics": 180560, "etudiants_actifs": 5876}, {"jour": 215, "clics": 139396, "etudiants_actifs": 5416}, {"jour": 216, "clics": 118550, "etudiants_actifs": 4612}, {"jour": 217, "clics": 128877, "etudiants_actifs": 4273}, {"jour": 218, "clics": 130216, "etudiants_actifs": 3959}, {"jour": 219, "clics": 158005, "etudiants_actifs": 5218}, {"jour": 220, "clics": 185338, "etudiants_actifs": 6079}, {"jour": 221, "clics": 193648, "etudiants_actifs": 5810}, {"jour": 222, "clics": 173218, "etudiants_actifs": 5361}, {"jour": 223, "clics": 107732, "etudiants_actifs": 4380}, {"jour": 224, "clics": 121694, "etudiants_actifs": 4000}, {"jour": 225, "clics": 157358, "etudiants_actifs": 4780}, {"jour": 226, "clics": 200254, "etudiants_actifs": 6397}, {"jour": 227, "clics": 182364, "etudiants_actifs": 6309}, {"jour": 228, "clics": 134740, "etudiants_actifs": 5837}, {"jour": 229, "clics": 110352, "etudiants_actifs": 4898}, {"jour": 230, "clics": 86556, "etudiants_actifs": 3946}, {"jour": 231, "clics": 91670, "etudiants_actifs": 3536}, {"jour": 232, "clics": 110061, "etudiants_actifs": 4086}, {"jour": 233, "clics": 163350, "etudiants_actifs": 5332}, {"jour": 234, "clics": 158879, "etudiants_actifs": 5609}, {"jour": 235, "clics": 151951, "etudiants_actifs": 4982}, {"jour": 236, "clics": 143266, "etudiants_actifs": 4500}, {"jour": 237, "clics": 87803, "etudiants_actifs": 3634}, {"jour": 238, "clics": 85867, "etudiants_actifs": 3050}, {"jour": 239, "clics": 120088, "etudiants_actifs": 3629}, {"jour": 240, "clics": 149244, "etudiants_actifs": 4598}, {"jour": 241, "clics": 102634, "etudiants_actifs": 3689}, {"jour": 242, "clics": 30956, "etudiants_actifs": 2378}, {"jour": 243, "clics": 22015, "etudiants_actifs": 1860}, {"jour": 244, "clics": 14756, "etudiants_actifs": 1451}, {"jour": 245, "clics": 8451, "etudiants_actifs": 1039}, {"jour": 246, "clics": 8355, "etudiants_actifs": 1081}, {"jour": 247, "clics": 9358, "etudiants_actifs": 1482}, {"jour": 248, "clics": 8734, "etudiants_actifs": 1418}, {"jour": 249, "clics": 7187, "etudiants_actifs": 1288}, {"jour": 250, "clics": 6444, "etudiants_actifs": 1119}, {"jour": 251, "clics": 5663, "etudiants_actifs": 1002}, {"jour": 252, "clics": 3541, "etudiants_actifs": 760}, {"jour": 253, "clics": 3556, "etudiants_actifs": 809}, {"jour": 254, "clics": 6127, "etudiants_actifs": 1207}, {"jour": 255, "clics": 5264, "etudiants_actifs": 1131}, {"jour": 256, "clics": 4892, "etudiants_actifs": 1081}, {"jour": 257, "clics": 4172, "etudiants_actifs": 980}, {"jour": 258, "clics": 3462, "etudiants_actifs": 905}, {"jour": 259, "clics": 2177, "etudiants_actifs": 579}, {"jour": 260, "clics": 2725, "etudiants_actifs": 711}, {"jour": 261, "clics": 4652, "etudiants_actifs": 1140}, {"jour": 262, "clics": 3997, "etudiants_actifs": 909}, {"jour": 263, "clics": 3130, "etudiants_actifs": 695}, {"jour": 264, "clics": 3318, "etudiants_actifs": 687}, {"jour": 265, "clics": 2658, "etudiants_actifs": 612}, {"jour": 266, "clics": 1675, "etudiants_actifs": 416}, {"jour": 267, "clics": 1976, "etudiants_actifs": 500}, {"jour": 268, "clics": 3021, "etudiants_actifs": 768}, {"jour": 269, "clics": 1499, "etudiants_actifs": 426}], "engagement_moyen_par_resultat": {"Distinction": 2666.8, "Pass": 1922.3, "Fail": 688.4, "Withdrawn": 444.8}, "distribution_scores": [{"tranche": 0, "n": 1287}, {"tranche": 10, "n": 925}, {"tranche": 20, "n": 2046}, {"tranche": 30, "n": 3320}, {"tranche": 40, "n": 7730}, {"tranche": 50, "n": 12578}, {"tranche": 60, "n": 25247}, {"tranche": 70, "n": 32936}, {"tranche": 80, "n": 44071}, {"tranche": 90, "n": 24786}, {"tranche": 100, "n": 18813}]};
+
+(function () {
+  "use strict";
+
+  var RESULT_ORDER = ["Distinction", "Pass", "Fail", "Withdrawn"];
+  var RESULT_LABEL = { Distinction: "Mention", Pass: "Réussite", Fail: "Échec", Withdrawn: "Abandon" };
+  var RESULT_COLOR_VAR = { Distinction: "--c1", Pass: "--c2", Fail: "--c3", Withdrawn: "--c4" };
+
+  function cssVar(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+  function resultColors() {
+    var o = {};
+    RESULT_ORDER.forEach(function (k) { o[k] = cssVar(RESULT_COLOR_VAR[k]); });
+    return o;
+  }
+
+  function fmtInt(n) {
+    if (n === null || n === undefined || isNaN(n)) return "—";
+    return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  }
+  function fmtPct(n) {
+    if (n === null || n === undefined || isNaN(n)) return "—";
+    return n.toFixed(1).replace(".", ",") + " %";
+  }
+
+  // ---- tabs ----
+  document.querySelectorAll(".tab-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var id = btn.getAttribute("data-tab");
+      document.querySelectorAll(".tab-btn").forEach(function (b) {
+        b.setAttribute("aria-selected", b === btn ? "true" : "false");
+      });
+      document.querySelectorAll(".panel").forEach(function (p) {
+        p.hidden = p.id !== "tab-" + id;
+      });
+    });
+  });
+
+  // ---- KPI ----
+  function setKpi(id, value) { document.getElementById(id).textContent = value; }
+  setKpi("kpi-etudiants", fmtInt(DATA.kpi.etudiants_uniques));
+  setKpi("kpi-inscriptions", fmtInt(DATA.kpi.inscriptions));
+  setKpi("kpi-modules", fmtInt(DATA.kpi.modules));
+  setKpi("kpi-presentations", fmtInt(DATA.kpi.presentations));
+  setKpi("kpi-score-moyen", fmtInt(DATA.kpi.score_moyen) + " / 100");
+  setKpi("kpi-score-median", fmtInt(DATA.kpi.score_median) + " / 100");
+  setKpi("kpi-tardives", fmtPct(DATA.kpi.pct_soumissions_tardives));
+
+  // ---- svg helpers ----
+  function svgEl(tag, attrs) {
+    var el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (var k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
+  function linearScale(domain, range) {
+    var d0 = domain[0], d1 = domain[1], r0 = range[0], r1 = range[1];
+    var span = (d1 - d0) || 1;
+    return function (v) { return r0 + (v - d0) / span * (r1 - r0); };
+  }
+  function bandScale(domain, range, padding) {
+    var n = domain.length;
+    var step = (range[1] - range[0]) / Math.max(n, 1);
+    var bw = step * (1 - padding);
+    var index = {};
+    domain.forEach(function (d, i) { index[d] = i; });
+    return {
+      bandwidth: bw,
+      position: function (d) { return range[0] + index[d] * step + (step - bw) / 2; }
+    };
+  }
+
+  function makeTooltip(box) {
+    var t = document.createElement("div");
+    t.className = "tooltip";
+    box.appendChild(t);
+    return {
+      show: function (html, evt) {
+        var rect = box.getBoundingClientRect();
+        t.innerHTML = html;
+        t.style.left = (evt.clientX - rect.left + 12) + "px";
+        t.style.top = (evt.clientY - rect.top - 8) + "px";
+        t.style.opacity = 1;
+      },
+      hide: function () { t.style.opacity = 0; }
+    };
+  }
+
+  function legend(box, items) {
+    var row = document.createElement("div");
+    row.className = "legend";
+    items.forEach(function (it) {
+      var span = document.createElement("span");
+      span.className = "item";
+      var sw = document.createElement("span");
+      sw.className = "swatch";
+      sw.style.background = it.color;
+      var label = document.createElement("span");
+      label.textContent = it.label;
+      span.appendChild(sw);
+      span.appendChild(label);
+      row.appendChild(span);
+    });
+    box.appendChild(row);
+    return row;
+  }
+
+  // Simple bar chart: rows = [{label, value, color}]
+  function drawSimpleBars(box, rows) {
+    box.innerHTML = "";
+    var width = box.clientWidth || 320;
+    var height = box.clientHeight || 260;
+    var margin = { top: 20, right: 12, bottom: 32, left: 12 };
+    var innerW = Math.max(10, width - margin.left - margin.right);
+    var innerH = Math.max(10, height - margin.top - margin.bottom);
+
+    var svg = svgEl("svg", { width: "100%", height: height, viewBox: "0 0 " + width + " " + height, role: "img" });
+    var g = svgEl("g", { transform: "translate(" + margin.left + "," + margin.top + ")" });
+    svg.appendChild(g);
+
+    var x = bandScale(rows.map(function (d) { return d.label; }), [0, innerW], 0.35);
+    var maxVal = Math.max.apply(null, rows.map(function (d) { return d.value; }).concat([1]));
+    var y = linearScale([0, maxVal * 1.15], [innerH, 0]);
+
+    var tooltip = makeTooltip(box);
+
+    rows.forEach(function (d) {
+      var bx = x.position(d.label);
+      var by = y(d.value);
+      var rect = svgEl("rect", { x: bx, width: x.bandwidth, y: by, height: innerH - by, fill: d.color, rx: 3 });
+      rect.addEventListener("mousemove", function (evt) {
+        tooltip.show("<strong>" + d.label + "</strong><br>" + fmtInt(d.value), evt);
+      });
+      rect.addEventListener("mouseleave", function () { tooltip.hide(); });
+      g.appendChild(rect);
+
+      var label = svgEl("text", { class: "bar-value", x: bx + x.bandwidth / 2, y: by - 6, "text-anchor": "middle" });
+      label.textContent = fmtInt(d.value);
+      g.appendChild(label);
+
+      var tick = svgEl("text", { class: "axis-label", x: bx + x.bandwidth / 2, y: innerH + 18, "text-anchor": "middle" });
+      tick.textContent = d.label;
+      g.appendChild(tick);
+    });
+
+    box.appendChild(svg);
+  }
+
+  // Grouped bar chart: rows tidy [{group, series, value}]
+  function drawGroupedBars(box, rows, groupOrder, seriesOrder, colors, seriesLabel) {
+    box.innerHTML = "";
+    legend(box, seriesOrder.map(function (s) { return { color: colors[s], label: seriesLabel(s) }; }));
+
+    var width = box.clientWidth || 320;
+    var height = (box.clientHeight || 300) - 28; // minus legend row approx
+    var margin = { top: 8, right: 10, bottom: 30, left: 36 };
+    var innerW = Math.max(10, width - margin.left - margin.right);
+    var innerH = Math.max(10, height - margin.top - margin.bottom);
+
+    var svg = svgEl("svg", { width: "100%", height: height, viewBox: "0 0 " + width + " " + height, role: "img" });
+    var g = svgEl("g", { transform: "translate(" + margin.left + "," + margin.top + ")" });
+    svg.appendChild(g);
+
+    var byGroup = {};
+    rows.forEach(function (r) {
+      byGroup[r.group] = byGroup[r.group] || {};
+      byGroup[r.group][r.series] = r.value;
+    });
+
+    var x0 = bandScale(groupOrder, [0, innerW], 0.25);
+    var x1 = bandScale(seriesOrder, [0, x0.bandwidth], 0.08);
+    var maxVal = Math.max.apply(null, rows.map(function (d) { return d.value; }).concat([1]));
+    var y = linearScale([0, maxVal * 1.1], [innerH, 0]);
+
+    // gridlines
+    var ticks = 4;
+    for (var i = 0; i <= ticks; i++) {
+      var v = maxVal * 1.1 * i / ticks;
+      var yy = y(v);
+      g.appendChild(svgEl("line", { class: "gridline", x1: 0, x2: innerW, y1: yy, y2: yy }));
+      var gt = svgEl("text", { class: "axis-label", x: -8, y: yy + 3, "text-anchor": "end" });
+      gt.textContent = fmtInt(v);
+      g.appendChild(gt);
+    }
+
+    var tooltip = makeTooltip(box);
+
+    groupOrder.forEach(function (groupKey) {
+      var gx = x0.position(groupKey);
+      seriesOrder.forEach(function (s) {
+        var v = (byGroup[groupKey] || {})[s] || 0;
+        var bx = gx + x1.position(s);
+        var by = y(v);
+        var rect = svgEl("rect", { x: bx, width: x1.bandwidth, y: by, height: innerH - by, fill: colors[s], rx: 2 });
+        rect.addEventListener("mousemove", function (evt) {
+          tooltip.show("<strong>" + groupKey + "</strong><br>" + seriesLabel(s) + " : " + fmtInt(v), evt);
+        });
+        rect.addEventListener("mouseleave", function () { tooltip.hide(); });
+        g.appendChild(rect);
+      });
+      var tick = svgEl("text", { class: "axis-label", x: gx + x0.bandwidth / 2, y: innerH + 18, "text-anchor": "middle" });
+      tick.textContent = groupKey;
+      g.appendChild(tick);
+    });
+
+    box.appendChild(svg);
+  }
+
+  // Line chart: rows [{x, y}]
+  function drawLine(box, rows) {
+    box.innerHTML = "";
+    var width = box.clientWidth || 320;
+    var height = box.clientHeight || 300;
+    var margin = { top: 10, right: 12, bottom: 24, left: 44 };
+    var innerW = Math.max(10, width - margin.left - margin.right);
+    var innerH = Math.max(10, height - margin.top - margin.bottom);
+
+    var svg = svgEl("svg", { width: "100%", height: height, viewBox: "0 0 " + width + " " + height, role: "img" });
+    var g = svgEl("g", { transform: "translate(" + margin.left + "," + margin.top + ")" });
+    svg.appendChild(g);
+
+    var xs = rows.map(function (d) { return d.x; });
+    var ys = rows.map(function (d) { return d.y; });
+    var x = linearScale([Math.min.apply(null, xs), Math.max.apply(null, xs)], [0, innerW]);
+    var maxY = Math.max.apply(null, ys.concat([1])) * 1.1;
+    var y = linearScale([0, maxY], [innerH, 0]);
+
+    var ticks = 5;
+    for (var i = 0; i <= ticks; i++) {
+      var v = maxY * i / ticks;
+      var yy = y(v);
+      g.appendChild(svgEl("line", { class: "gridline", x1: 0, x2: innerW, y1: yy, y2: yy }));
+      var gt = svgEl("text", { class: "axis-label", x: -8, y: yy + 3, "text-anchor": "end" });
+      gt.textContent = fmtInt(v);
+      g.appendChild(gt);
+    }
+
+    var d = "M" + rows.map(function (p) { return x(p.x) + "," + y(p.y); }).join("L");
+    var path = svgEl("path", { d: d, fill: "none", stroke: cssVar("--c1"), "stroke-width": 2 });
+    g.appendChild(path);
+
+    var focus = svgEl("circle", { r: 4, fill: cssVar("--c1"), opacity: 0 });
+    g.appendChild(focus);
+
+    var tooltip = makeTooltip(box);
+    var overlay = svgEl("rect", { x: margin.left, y: margin.top, width: innerW, height: innerH, fill: "transparent" });
+    overlay.addEventListener("mousemove", function (evt) {
+      var rect = svg.getBoundingClientRect();
+      var scaleX = width / rect.width;
+      var mx = (evt.clientX - rect.left) * scaleX - margin.left;
+      var x0 = x.position ? 0 : null;
+      // invert x
+      var domain0 = Math.min.apply(null, xs), domain1 = Math.max.apply(null, xs);
+      var xv = domain0 + (mx / innerW) * (domain1 - domain0);
+      var nearest = rows[0], best = Infinity;
+      rows.forEach(function (p) { var dist = Math.abs(p.x - xv); if (dist < best) { best = dist; nearest = p; } });
+      focus.setAttribute("cx", x(nearest.x));
+      focus.setAttribute("cy", y(nearest.y));
+      focus.setAttribute("opacity", 1);
+      tooltip.show("<strong>jour " + nearest.x + "</strong><br>" + fmtInt(nearest.y) + " clics", evt);
+    });
+    overlay.addEventListener("mouseleave", function () { tooltip.hide(); focus.setAttribute("opacity", 0); });
+    svg.appendChild(overlay);
+
+    var xticks = 8;
+    var domain0 = Math.min.apply(null, xs), domain1 = Math.max.apply(null, xs);
+    for (var j = 0; j <= xticks; j++) {
+      var xv2 = domain0 + (domain1 - domain0) * j / xticks;
+      var xt = svgEl("text", { class: "axis-label", x: x(xv2), y: innerH + 16, "text-anchor": "middle" });
+      xt.textContent = Math.round(xv2);
+      g.appendChild(xt);
+    }
+
+    box.appendChild(svg);
+  }
+
+  // ---- render all charts from embedded DATA ----
+  var colors = resultColors();
+
+  drawSimpleBars(document.getElementById("chart-resultats-globaux"), RESULT_ORDER.map(function (k) {
+    return { label: RESULT_LABEL[k], value: DATA.resultats_globaux[k] || 0, color: colors[k] };
+  }));
+
+  (function () {
+    var modules = Object.keys(DATA.resultats_par_module).sort();
+    var rows = [];
+    modules.forEach(function (m) {
+      RESULT_ORDER.forEach(function (k) {
+        rows.push({ group: m, series: k, value: DATA.resultats_par_module[m][k] || 0 });
+      });
+    });
+    drawGroupedBars(document.getElementById("chart-par-module"), rows, modules, RESULT_ORDER, colors, function (s) { return RESULT_LABEL[s]; });
+  })();
+
+  function drawDemo(elId, dataKey, groupOrder) {
+    var rows = [];
+    groupOrder.forEach(function (g) {
+      RESULT_ORDER.forEach(function (k) {
+        rows.push({ group: g, series: k, value: (DATA[dataKey][g] || {})[k] || 0 });
+      });
+    });
+    drawGroupedBars(document.getElementById(elId), rows, groupOrder, RESULT_ORDER, colors, function (s) { return RESULT_LABEL[s]; });
+  }
+  drawDemo("chart-age", "resultats_par_age", Object.keys(DATA.resultats_par_age));
+  drawDemo("chart-genre", "resultats_par_genre", Object.keys(DATA.resultats_par_genre));
+  drawDemo("chart-handicap", "resultats_par_handicap", Object.keys(DATA.resultats_par_handicap));
+
+  drawLine(document.getElementById("chart-engagement-jour"), DATA.engagement_par_jour.map(function (d) {
+    return { x: d.jour, y: d.clics };
+  }));
+
+  drawSimpleBars(document.getElementById("chart-engagement-resultat"), RESULT_ORDER.map(function (k) {
+    return { label: RESULT_LABEL[k], value: DATA.engagement_moyen_par_resultat[k] || 0, color: colors[k] };
+  }));
+
+  drawSimpleBars(document.getElementById("chart-scores"), DATA.distribution_scores.map(function (d) {
+    return { label: d.tranche + "-" + (d.tranche + 9), value: d.n, color: cssVar("--c1") };
+  }));
+
+  // redraw on resize (debounced)
+  var resizeTimer;
+  window.addEventListener("resize", function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      document.querySelectorAll(".panel:not([hidden]) .chart-box").forEach(function () {});
+      location.reload();
+    }, 400);
+  });
+})();
+</script>
+</body>
+</html>

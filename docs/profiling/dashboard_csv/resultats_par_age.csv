@@ -1,0 +1,13 @@
+age_band,resultat,n
+35-55,Distinction,1120
+35-55,Pass,3800
+35-55,Fail,1792
+35-55,Withdrawn,2721
+0-35,Distinction,1863
+0-35,Pass,8469
+0-35,Fail,5231
+0-35,Withdrawn,7381
+55<=,Distinction,41
+55<=,Pass,92
+55<=,Fail,29
+55<=,Withdrawn,54

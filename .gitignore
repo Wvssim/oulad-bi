@@ -34,3 +34,4 @@ Thumbs.db
 
 # Garder les dossiers vides versionnés
 !**/.gitkeep
+.tools/

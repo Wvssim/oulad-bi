@@ -96,17 +96,34 @@ copy .env.example .env
 # 3. Déposer les 7 CSV OULAD dans data\raw\
 ```
 
+## Aperçu rapide (hors étapes officielles)
+
+En attendant l'entrepôt PostgreSQL et Power BI (étapes 4 à 12), un aperçu
+visuel local des indicateurs clés (réussite/abandon, engagement, scores) est
+disponible sans serveur ni dépendance réseau :
+
+```powershell
+python etl\profiling\profile_sources.py      # étape 2
+python etl\conversion\convert_to_parquet.py  # étape 3
+python scripts\build_dashboard_data.py       # agrégats DuckDB -> JSON
+python scripts\generer_apercu_local.py       # génère apercu\index.html
+```
+
+Ouvrir ensuite `apercu/index.html` directement dans un navigateur (double-clic).
+C'est une vue intermédiaire, pas le livrable final : elle lit un instantané
+figé des CSV bruts, pas l'entrepôt vivant.
+
 ## Avancement
 
 Suivi des 14 étapes du cahier des charges :
 
 - [x] **1. Structure du dépôt et configuration**
-- [ ] 2. Profilage des sources (DuckDB)
-- [ ] 3. Conversion en Parquet
-- [ ] 4. Création de la base (schémas raw / stg / dwh)
-- [ ] 5. Chargement du staging
-- [ ] 6. Chargement des dimensions
-- [ ] 7. Chargement des faits
+- [x] **2. Profilage des sources (DuckDB)**
+- [x] **3. Conversion en Parquet**
+- [x] **4. Création de la base (schémas raw / stg / dwh)**
+- [x] **5. Chargement du staging**
+- [x] **6. Chargement des dimensions**
+- [x] **7. Chargement des faits**
 - [ ] 8. Agrégat hebdomadaire
 - [ ] 9. Optimisation (index, partitionnement)
 - [ ] 10. Contrôles de qualité (C1–C8)
