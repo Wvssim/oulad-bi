@@ -124,9 +124,9 @@ Suivi des 14 étapes du cahier des charges :
 - [x] **5. Chargement du staging**
 - [x] **6. Chargement des dimensions**
 - [x] **7. Chargement des faits**
-- [ ] 8. Agrégat hebdomadaire
-- [ ] 9. Optimisation (index, partitionnement)
-- [ ] 10. Contrôles de qualité (C1–C8)
+- [x] **8. Agrégat hebdomadaire**
+- [ ] 9. Optimisation (index, partitionnement) — index déjà en place sur les faits, partitionnement restant
+- [x] **10. Contrôles de qualité (C1–C8)**
 - [ ] 11. Modèle Power BI
 - [ ] 12. Tableaux de bord (4 pages)
 - [ ] 13. Tests de validation (V1–V6)
