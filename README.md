@@ -55,10 +55,11 @@ oulad-bi/
 │   ├── aggregates/          # agrégat hebdomadaire d'engagement (étape 8)
 │   └── quality/             # contrôles qualité C1–C8 (étape 10)
 ├── dbt/                     # projet dbt-core (transformations stg → dwh)
-├── powerbi/                 # modèle Power BI (.pbix), documentation des mesures DAX
+├── powerbi/                 # guides de connexion, mesures DAX, construction des dashboards
 ├── docs/
-│   └── profiling/           # rapport de profilage des sources
-├── tests/                   # tests de validation V1–V6
+│   ├── profiling/           # rapport de profilage des sources
+│   └── qualite/             # rapport des contrôles qualité C1–C8
+├── tests/                   # tests de validation V1–V6 (pytest)
 ├── scripts/                 # orchestration : reconstruction complète en une commande
 ├── logs/                    # journaux d'exécution de l'ETL
 ├── .env.example             # modèle des variables de connexion (secrets)
@@ -94,7 +95,32 @@ copy .env.example .env
 # puis renseigner .env avec les identifiants PostgreSQL locaux
 
 # 3. Déposer les 7 CSV OULAD dans data\raw\
+# (ou les télécharger : miroir UCI https://archive.ics.uci.edu/static/public/349)
+
+# 4. Entrepôt PostgreSQL via Docker (aucune installation Windows)
+docker run -d --name oulad-postgres `
+  -e POSTGRES_USER=oulad -e POSTGRES_PASSWORD=<voir .env> -e POSTGRES_DB=oulad_dwh `
+  -p 5432:5432 -v oulad_pgdata:/var/lib/postgresql/data postgres:16
 ```
+
+## Reproduire le pipeline complet (étapes 2 à 10)
+
+Dans l'ordre, une fois PostgreSQL démarré (`docker start oulad-postgres`) :
+
+```powershell
+python etl\profiling\profile_sources.py             # etape 2 : profilage
+python etl\conversion\convert_to_parquet.py         # etape 3 : conversion Parquet
+python scripts\initialiser_base.py                  # etape 4 : schemas raw/stg/dwh
+python etl\staging\charger_staging.py               # etape 5 : staging nettoye
+python etl\dimensions\charger_dimensions.py         # etape 6 : dimensions
+python etl\facts\charger_faits.py                   # etape 7 : faits (dont fact_engagement partitionnee)
+python etl\aggregates\charger_agregat_hebdomadaire.py  # etape 8 : agregat hebdomadaire
+python etl\quality\controles_qualite.py             # etape 10 : controles qualite C1-C8
+pytest tests\test_validation.py -v                  # etape 13 : tests de validation V1-V6
+```
+
+Chaque script est rejouable (idempotent) : relancer toute la chaîne depuis
+le début ne duplique rien et ne casse rien (vérifié par le test V6).
 
 ## Aperçu rapide (hors étapes officielles)
 
@@ -125,12 +151,23 @@ Suivi des 14 étapes du cahier des charges :
 - [x] **6. Chargement des dimensions**
 - [x] **7. Chargement des faits**
 - [x] **8. Agrégat hebdomadaire**
-- [ ] 9. Optimisation (index, partitionnement) — index déjà en place sur les faits, partitionnement restant
-- [x] **10. Contrôles de qualité (C1–C8)**
-- [ ] 11. Modèle Power BI
-- [ ] 12. Tableaux de bord (4 pages)
-- [ ] 13. Tests de validation (V1–V6)
-- [ ] 14. Documentation et déploiement
+- [x] **9. Optimisation (index, partitionnement)** — `fact_engagement` partitionnée par plage de jours (4 partitions), index sur toutes les clés de jointure des faits
+- [x] **10. Contrôles de qualité (C1–C8)** — 8/8 passés
+- [ ] 11. Modèle Power BI — guides prêts (`powerbi/`), connexion/mesures à faire dans Power BI Desktop (voir note ci-dessous)
+- [ ] 12. Tableaux de bord (4 pages) — guide de construction prêt (`powerbi/03_guide_construction_dashboards.md`), construction manuelle dans Power BI Desktop
+- [x] **13. Tests de validation (V1–V6)** — 15 tests pytest, tous passés (`tests/test_validation.py`)
+- [x] **14. Documentation et déploiement** — ce README, rapports de profilage/qualité, guides Power BI
+
+### Note sur les étapes 11–12 (Power BI)
+
+Power BI Desktop est une application Windows à interface graphique : son
+modèle de données et ses visuels ne peuvent pas être générés par script de
+façon fiable (contrairement à PostgreSQL ou DuckDB, pilotables en SQL/CLI).
+Le dossier `powerbi/` contient tout le travail de préparation :
+connexion PostgreSQL, relations du modèle, mesures DAX prêtes à copier-coller,
+et un guide de construction détaillé pour les 4 pages — il reste
+~15-20 minutes de construction manuelle dans Power BI Desktop pour finaliser
+ces deux étapes.
 
 ## Contraintes fermes
 
