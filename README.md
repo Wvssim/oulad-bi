@@ -167,6 +167,9 @@ préfixe de schéma (`fact_resultat` et non `dwh fact_resultat`) pour que les
 mesures DAX du guide fonctionnent telles quelles. Les trois taux
 (`Taux de Reussite`, `Taux d'Abandon`, `Taux de Retard`) sont au format
 pourcentage ; la carte `Taux d'Abandon` passe en rouge au-dessus de 30 %.
+Couleurs et disposition sont calées sur le dashboard local `apercu/index.html`
+(palette bleue, fond gris clair, cartes KPI sombres en haut, grille de
+graphiques dessous) via le thème `powerbi/theme_oulad.json`.
 
 Vérifications : les KPI affichés (28 785 étudiants, 32 593 inscriptions,
 47,20 % de réussite, 31,16 % d'abandon, score moyen 75,80, médiane 80,
