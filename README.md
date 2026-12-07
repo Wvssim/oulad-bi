@@ -153,21 +153,31 @@ Suivi des 14 étapes du cahier des charges :
 - [x] **8. Agrégat hebdomadaire**
 - [x] **9. Optimisation (index, partitionnement)** — `fact_engagement` partitionnée par plage de jours (4 partitions), index sur toutes les clés de jointure des faits
 - [x] **10. Contrôles de qualité (C1–C8)** — 8/8 passés
-- [ ] 11. Modèle Power BI — guides prêts (`powerbi/`), connexion/mesures à faire dans Power BI Desktop (voir note ci-dessous)
-- [ ] 12. Tableaux de bord (4 pages) — guide de construction prêt (`powerbi/03_guide_construction_dashboards.md`), construction manuelle dans Power BI Desktop
+- [x] **11. Modèle Power BI** — 9 tables `dwh` importées (mode Import), 11 relations, table `Mesures` (17 mesures DAX) et colonne `Tranche Score` (`powerbi/OuladBI.pbix`)
+- [x] **12. Tableaux de bord (4 pages)** — Vue d'ensemble, Réussite et abandon, Engagement, Évaluations (captures dans `powerbi/captures/`)
 - [x] **13. Tests de validation (V1–V6)** — 15 tests pytest, tous passés (`tests/test_validation.py`)
 - [x] **14. Documentation et déploiement** — ce README, rapports de profilage/qualité, guides Power BI
 
 ### Note sur les étapes 11–12 (Power BI)
 
-Power BI Desktop est une application Windows à interface graphique : son
-modèle de données et ses visuels ne peuvent pas être générés par script de
-façon fiable (contrairement à PostgreSQL ou DuckDB, pilotables en SQL/CLI).
-Le dossier `powerbi/` contient tout le travail de préparation :
-connexion PostgreSQL, relations du modèle, mesures DAX prêtes à copier-coller,
-et un guide de construction détaillé pour les 4 pages — il reste
-~15-20 minutes de construction manuelle dans Power BI Desktop pour finaliser
-ces deux étapes.
+Le modèle et les 4 pages ont été construits dans Power BI Desktop en suivant
+les guides du dossier `powerbi/` (connexion PostgreSQL `localhost:5432` /
+`oulad_dwh`, mode Import). Les tables importées ont été renommées sans le
+préfixe de schéma (`fact_resultat` et non `dwh fact_resultat`) pour que les
+mesures DAX du guide fonctionnent telles quelles. Les trois taux
+(`Taux de Reussite`, `Taux d'Abandon`, `Taux de Retard`) sont au format
+pourcentage ; la carte `Taux d'Abandon` passe en rouge au-dessus de 30 %.
+
+Vérifications : les KPI affichés (28 785 étudiants, 32 593 inscriptions,
+47,20 % de réussite, 31,16 % d'abandon, score moyen 75,80, médiane 80,
+28,36 % de retard) sont identiques aux requêtes SQL équivalentes sur `dwh`.
+Mesuré avec l'Analyseur de performances de Power BI Desktop, chaque visuel
+s'affiche en 100 à 400 ms (l'histogramme `Clics Moyens selon Resultat`,
+basé sur `TREATAS`, est le plus lent : environ 320 ms à froid).
+
+Le fichier `.pbix` (≈ 166 Mo, données importées) est exclu du dépôt par
+`.gitignore` et dépasse la limite de 100 Mo de GitHub : il se régénère en
+suivant `powerbi/01_connexion_et_modele.md`.
 
 ## Contraintes fermes
 

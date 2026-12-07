@@ -1,0 +1,23 @@
+{
+  "name": "OULAD BI",
+  "dataColors": [
+    "#1b4fb8",
+    "#2f6fed",
+    "#6a9bf5",
+    "#b7cdfb",
+    "#16181d",
+    "#6b7280",
+    "#0b0b0c",
+    "#c7cbd3"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#16181D",
+  "tableAccent": "#2F6FED",
+  "good": "#22C55E",
+  "neutral": "#F5A524",
+  "bad": "#DC3C3D",
+  "maximum": "#1B4FB8",
+  "center": "#6A9BF5",
+  "minimum": "#B7CDFB",
+  "null": "#C7CBD3"
+}
