@@ -7,11 +7,23 @@
 ```
 Contexte : D:\oulad-bi\powerbi\OuladBI.pbix a 4 pages construites
 (Vue d'ensemble, Réussite et abandon, Engagement, Évaluations), connectées
-à PostgreSQL. Le thème de couleurs (theme_oulad.json) est déjà appliqué.
-Un écart visuel a été signalé : les graphiques flottent sur le fond gris
-sans contour, alors que la référence (D:\oulad-bi\apercu\index.html,
-à ouvrir dans un navigateur pour comparer en continu pendant tout le
-travail) encadre chaque graphique dans une carte blanche nette.
+à PostgreSQL. Un écart visuel persiste malgré deux tentatives : les
+graphiques flottent toujours sur le fond gris sans contour (vérifié sur
+la capture powerbi/captures/04_evaluations.jpg du 8 décembre), alors que
+la référence (D:\oulad-bi\apercu\index.html, à ouvrir dans un navigateur
+pour comparer en continu pendant tout le travail) encadre chaque
+graphique dans une carte blanche nette.
+
+IMPORTANT : le fichier powerbi/theme_oulad_complet.json (avec une section
+"visualStyles": {"*": {"*": {...}}} censée forcer bordure/fond sur tous
+les visuels via le thème) NE FONCTIONNE PAS — la derniere capture le
+prouve, rien n'est visible malgre son application. Ne pas reessayer cette
+approche ni en ecrire une variante : le format visualStyles est trop
+fragile pour etre fiable ici. N'utiliser QUE powerbi/theme_oulad.json
+(couleurs seules, celui-la marche d'apres la premiere capture) pour les
+couleurs, et faire TOUT le reste (bordure, fond, rayon d'arrondi) a la
+main, visuel par visuel, comme detaille dans la REGLE A ci-dessous. C'est
+plus long mais c'est la seule methode qui a une chance de marcher.
 
 Objectif : zéro écart visuel restant entre les 4 pages Power BI et
 apercu/index.html, hors limites techniques de Power BI (ex. pas de donut
@@ -34,6 +46,15 @@ sur les 4 pages, sans exception :
      la valeur au-dessus/à côté de chaque barre.
   8. Axes : couleur des lignes et du texte #6B7280 ou #C7CBD3, jamais
      noir pur.
+
+  Après avoir réglé le TOUT PREMIER visuel, vérifier immédiatement sur le
+  canevas que le rectangle blanc avec bordure apparaît réellement avant
+  de continuer sur les visuels suivants. Si rien n'apparaît visuellement
+  après avoir active bordure+arriere-plan dans le panneau Format, ne pas
+  continuer en pensant que ça a marché : chercher pourquoi (ex. version
+  de Power BI qui renomme l'option, visuel du mauvais type, changement
+  non enregistré) avant de répéter l'opération sur les 10+ autres
+  visuels.
 
 RÈGLE B — cartes KPI (vérifier qu'elles respectent bien ceci, certaines
 sont déjà correctes d'après la capture reçue, confirmer les 5) :
