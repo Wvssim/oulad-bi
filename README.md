@@ -182,6 +182,15 @@ Le fichier `.pbix` (≈ 166 Mo, données importées) est exclu du dépôt par
 `.gitignore` et dépasse la limite de 100 Mo de GitHub : il se régénère en
 suivant `powerbi/01_connexion_et_modele.md`.
 
+**Vérification visuelle (8 décembre)** : les 4 captures de `powerbi/captures/`
+confirment la conformité au style de `apercu/index.html` — cartes blanches à
+bordure, cartes KPI noires, étiquettes de données sur les barres. Deux
+écarts mineurs restants, non bloquants : (1) les 4 barres de
+`Clics Moyens selon Resultat` partagent la même teinte de bleu plutôt que
+le dégradé foncé→clair utilisé ailleurs ; (2) les légendes affichent les
+valeurs brutes anglaises (`Distinction`/`Fail`/`Pass`/`Withdrawn`) plutôt
+que les libellés français utilisés dans le HTML.
+
 ## Contraintes fermes
 
 - Aucun traitement temps réel : chargement par lots, complet et rejouable.
