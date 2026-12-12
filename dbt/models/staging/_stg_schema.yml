@@ -1,0 +1,23 @@
+version: 2
+
+models:
+  - name: stg_assessments
+    columns:
+      - name: id_assessment
+        tests: [unique, not_null]
+
+  - name: stg_student_info
+    columns:
+      - name: id_student
+        tests: [not_null]
+      - name: final_result
+        tests:
+          - accepted_values:
+              values: ['Pass', 'Fail', 'Withdrawn', 'Distinction']
+
+  - name: stg_student_assessment
+    columns:
+      - name: id_assessment
+        tests: [not_null]
+      - name: id_student
+        tests: [not_null]

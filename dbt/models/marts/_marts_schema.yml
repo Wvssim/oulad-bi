@@ -1,0 +1,67 @@
+version: 2
+
+models:
+  - name: dim_module
+    columns:
+      - name: id_module_presentation
+        tests: [unique, not_null]
+
+  - name: dim_etudiant
+    columns:
+      - name: id_etudiant
+        tests: [unique, not_null]
+
+  - name: dim_evaluation
+    columns:
+      - name: id_evaluation
+        tests: [unique, not_null]
+
+  - name: dim_activite_vle
+    columns:
+      - name: id_activite_vle
+        tests: [unique, not_null]
+
+  - name: fact_resultat
+    columns:
+      - name: id_resultat
+        tests: [unique, not_null]
+      - name: id_etudiant
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_etudiant')
+              field: id_etudiant
+      - name: id_module_presentation
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_module')
+              field: id_module_presentation
+      - name: resultat_final
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Pass', 'Fail', 'Withdrawn', 'Distinction']
+
+  - name: fact_evaluation
+    columns:
+      - name: id_fait_evaluation
+        tests: [unique, not_null]
+      - name: id_evaluation
+        tests:
+          - relationships:
+              to: ref('dim_evaluation')
+              field: id_evaluation
+
+  - name: agg_engagement_semaine
+    columns:
+      - name: id_etudiant
+        tests:
+          - relationships:
+              to: ref('dim_etudiant')
+              field: id_etudiant
+      - name: id_module_presentation
+        tests:
+          - relationships:
+              to: ref('dim_module')
+              field: id_module_presentation

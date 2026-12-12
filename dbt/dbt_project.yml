@@ -1,0 +1,21 @@
+name: 'oulad_dwh'
+version: '1.0.0'
+config-version: 2
+
+profile: 'oulad_dwh'
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  oulad_dwh:
+    staging:
+      +materialized: table
+      +schema: stg
+    marts:
+      +materialized: table
+      +schema: dwh

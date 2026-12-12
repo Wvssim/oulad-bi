@@ -1,0 +1,16 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: >
+      Zone brute : copie telle quelle des 7 CSV OULAD (via Parquet),
+      chargee par etl/raw/charger_brut.py. Aucune transformation.
+    tables:
+      - name: raw_courses
+      - name: raw_assessments
+      - name: raw_vle
+      - name: raw_student_info
+      - name: raw_student_registration
+      - name: raw_student_assessment
+      - name: raw_student_vle

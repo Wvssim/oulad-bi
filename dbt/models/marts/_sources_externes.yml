@@ -1,0 +1,21 @@
+version: 2
+
+sources:
+  - name: dwh_externe
+    schema: dwh
+    description: >
+      Tables du schema dwh peuplees hors dbt (volumetrie ou DDL que dbt ne
+      gere pas nativement). fact_engagement (10,7 M lignes, partitionnee par
+      PARTITION BY RANGE) reste chargee par
+      etl/facts/charger_faits.py (sql/dwh/09_fact_engagement.sql) : le
+      partitionnement natif PostgreSQL n'est pas exprimable avec la
+      materialisation `table` standard de dbt.
+    tables:
+      - name: fact_engagement
+        description: "Grain = clics d'un etudiant sur une ressource VLE, un jour donne."
+        columns:
+          - name: id_activite_vle
+            tests:
+              - relationships:
+                  to: ref('dim_activite_vle')
+                  field: id_activite_vle
