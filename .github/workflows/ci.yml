@@ -66,12 +66,11 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - name: Install dbt-postgres
-        run: pip install dbt-postgres==1.8.*
+      - name: Install dbt (1.8 — syntaxe compatible avec les modèles)
+        # dbt-oss 2.x (via dbt-postgres seul) casse la syntaxe de tests v1.
+        # On épingle dbt-core 1.8 explicitement pour rester sur dbt v1.
+        run: pip install "dbt-core==1.8.*" "dbt-postgres==1.8.*"
       - name: dbt parse (vérifie la syntaxe SQL sans connexion DB)
         # dbt parse construit le DAG en mémoire, ne requête pas la base.
         # Le target ci dans profiles.yml utilise des credentials factices.
-        # dbt-oss 2.x marque postgres "expérimental" — variable requise.
         run: dbt parse --profiles-dir profiles --target ci
-        env:
-          DBT_ALLOW_EXPERIMENTAL_ADAPTERS: "true"
