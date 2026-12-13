@@ -1,0 +1,955 @@
+{
+  "version": "v2",
+  "date_entrainement": "2026-12-12",
+  "cible": "a_abandonne (resultat_final == 'Withdrawn')",
+  "fenetre_features": "semaine <= 4 (engagement), jour_soumission <= 28 (evaluations)",
+  "graine": 42,
+  "n_inscriptions_total": 32593,
+  "n_train_aleatoire": 26122,
+  "n_test_aleatoire": 6471,
+  "taux_abandon_train": 0.3113,
+  "taux_abandon_test": 0.3,
+  "audit_fuite": "PASS — aucune variable interdite (resultat_final, a_abandonne, jour_desinscription) dans le vecteur de features",
+  "split_aleatoire": {
+    "description": "Split 80/20 par id_etudiant (GroupShuffleSplit, graine 42)",
+    "resultats": {
+      "majorite": {
+        "modele": "Classe majoritaire",
+        "auc": 0.5,
+        "f1": 0.0,
+        "precision": 0.0,
+        "rappel": 0.0,
+        "brier": 0.2101
+      },
+      "heuristique": {
+        "modele": "Heuristique",
+        "auc": 0.7787,
+        "f1": 0.5823,
+        "precision": 0.4875,
+        "rappel": 0.7228,
+        "brier": 0.2037
+      },
+      "logreg": {
+        "modele": "Régression Logistique",
+        "auc": 0.8006,
+        "f1": 0.6292,
+        "precision": 0.5772,
+        "rappel": 0.6914,
+        "brier": 0.1763
+      },
+      "gradient_boosting": {
+        "modele": "Gradient Boosting",
+        "auc": 0.8254,
+        "f1": 0.6269,
+        "precision": 0.7614,
+        "rappel": 0.5327,
+        "brier": 0.1392
+      },
+      "random_forest": {
+        "modele": "Random Forest",
+        "auc": 0.8136,
+        "f1": 0.6139,
+        "precision": 0.7593,
+        "rappel": 0.5152,
+        "brier": 0.1444
+      }
+    }
+  },
+  "split_temporel": {
+    "description": "Entrainement sur annee==2013, test sur annee==2014",
+    "modules_seulement_2014": [
+      "CCC"
+    ],
+    "modules_seulement_2013": [],
+    "traitement_modules_absents": "Inclus normalement : code_module n'est pas une feature du modele",
+    "n_train_2013": 13529,
+    "n_test_2014": 19064,
+    "taux_abandon_2013": 0.2752,
+    "taux_abandon_2014": 0.333,
+    "resultats": {
+      "majorite": {
+        "modele": "Classe majoritaire",
+        "auc": 0.5,
+        "f1": 0.0,
+        "precision": 0.0,
+        "rappel": 0.0,
+        "brier": 0.2255
+      },
+      "heuristique": {
+        "modele": "Heuristique",
+        "auc": 0.7727,
+        "f1": 0.6003,
+        "precision": 0.5072,
+        "rappel": 0.7351,
+        "brier": 0.2085
+      },
+      "logreg": {
+        "modele": "Régression Logistique",
+        "auc": 0.7843,
+        "f1": 0.6283,
+        "precision": 0.568,
+        "rappel": 0.7028,
+        "brier": 0.1886
+      },
+      "gradient_boosting": {
+        "modele": "Gradient Boosting",
+        "auc": 0.7914,
+        "f1": 0.6088,
+        "precision": 0.7385,
+        "rappel": 0.5179,
+        "brier": 0.1607
+      },
+      "random_forest": {
+        "modele": "Random Forest",
+        "auc": 0.7888,
+        "f1": 0.5847,
+        "precision": 0.7811,
+        "rappel": 0.4672,
+        "brier": 0.1611
+      }
+    }
+  },
+  "fenetres_alerte": [
+    {
+      "semaine_max": 2,
+      "jour_max": 14,
+      "n_train": 26122,
+      "n_test": 6471,
+      "logreg": {
+        "modele": "logreg",
+        "auc": 0.7654,
+        "f1": 0.5822,
+        "precision": 0.5551,
+        "rappel": 0.6121,
+        "brier": 0.1912
+      },
+      "gradient_boosting": {
+        "modele": "gb",
+        "auc": 0.7852,
+        "f1": 0.5273,
+        "precision": 0.7558,
+        "rappel": 0.4049,
+        "brier": 0.1555
+      },
+      "random_forest": {
+        "modele": "rf",
+        "auc": 0.7469,
+        "f1": 0.5199,
+        "precision": 0.6616,
+        "rappel": 0.4281,
+        "brier": 0.1695
+      }
+    },
+    {
+      "semaine_max": 4,
+      "jour_max": 28,
+      "n_train": 26122,
+      "n_test": 6471,
+      "logreg": {
+        "modele": "logreg",
+        "auc": 0.8006,
+        "f1": 0.6292,
+        "precision": 0.5772,
+        "rappel": 0.6914,
+        "brier": 0.1763
+      },
+      "gradient_boosting": {
+        "modele": "gb",
+        "auc": 0.8254,
+        "f1": 0.6269,
+        "precision": 0.7614,
+        "rappel": 0.5327,
+        "brier": 0.1392
+      },
+      "random_forest": {
+        "modele": "rf",
+        "auc": 0.8136,
+        "f1": 0.6139,
+        "precision": 0.7593,
+        "rappel": 0.5152,
+        "brier": 0.1444
+      }
+    },
+    {
+      "semaine_max": 6,
+      "jour_max": 42,
+      "n_train": 26122,
+      "n_test": 6471,
+      "logreg": {
+        "modele": "logreg",
+        "auc": 0.8171,
+        "f1": 0.6399,
+        "precision": 0.5846,
+        "rappel": 0.7069,
+        "brier": 0.1682
+      },
+      "gradient_boosting": {
+        "modele": "gb",
+        "auc": 0.8398,
+        "f1": 0.6615,
+        "precision": 0.7779,
+        "rappel": 0.5755,
+        "brier": 0.1333
+      },
+      "random_forest": {
+        "modele": "rf",
+        "auc": 0.8294,
+        "f1": 0.6349,
+        "precision": 0.7725,
+        "rappel": 0.5389,
+        "brier": 0.1381
+      }
+    },
+    {
+      "semaine_max": 8,
+      "jour_max": 56,
+      "n_train": 26122,
+      "n_test": 6471,
+      "logreg": {
+        "modele": "logreg",
+        "auc": 0.8334,
+        "f1": 0.661,
+        "precision": 0.6082,
+        "rappel": 0.7239,
+        "brier": 0.1599
+      },
+      "gradient_boosting": {
+        "modele": "gb",
+        "auc": 0.8534,
+        "f1": 0.6835,
+        "precision": 0.7697,
+        "rappel": 0.6146,
+        "brier": 0.1278
+      },
+      "random_forest": {
+        "modele": "rf",
+        "auc": 0.8444,
+        "f1": 0.6627,
+        "precision": 0.7746,
+        "rappel": 0.5791,
+        "brier": 0.1322
+      }
+    }
+  ],
+  "metriques_utilite_top_k": {
+    "modele": "gradient_boosting",
+    "split": "aleatoire",
+    "lift_data": {
+      "top_5_pct": {
+        "k_pct": 5.0,
+        "n_inscrits": 323,
+        "precision": 0.9598,
+        "rappel": 0.1597,
+        "lift": 3.1997
+      },
+      "top_10_pct": {
+        "k_pct": 10.0,
+        "n_inscrits": 647,
+        "precision": 0.9057,
+        "rappel": 0.3019,
+        "lift": 3.0195
+      },
+      "top_20_pct": {
+        "k_pct": 20.0,
+        "n_inscrits": 1294,
+        "precision": 0.772,
+        "rappel": 0.5147,
+        "lift": 2.5738
+      }
+    }
+  },
+  "conseil_seuil_par_capacite": {
+    "contexte": "Seuils calcules sur le jeu de test aleatoire (n=6471 inscriptions, toutes annees confondues). Ce sont les N-emes scores les plus eleves du jeu de test. Ils ne correspondent PAS a une semaine d activite : pour une application pratique, recalculer sur la population active du moment.",
+    "N_10": {
+      "capacite_par_semaine": 10,
+      "seuil_recommande": 0.969,
+      "description": "10e score le plus eleve parmi les 6471 inscriptions du jeu de test (seuil de classement, non operationnel tel quel)"
+    },
+    "N_25": {
+      "capacite_par_semaine": 25,
+      "seuil_recommande": 0.962,
+      "description": "25e score le plus eleve parmi les 6471 inscriptions du jeu de test"
+    },
+    "N_50": {
+      "capacite_par_semaine": 50,
+      "seuil_recommande": 0.957,
+      "description": "50e score le plus eleve parmi les 6471 inscriptions du jeu de test"
+    }
+  },
+  "calibration": {
+    "modele": "gradient_boosting",
+    "brier_avant": 0.1392,
+    "brier_apres_isotonique": 0.1387,
+    "calibration_retenue": false,
+    "modele_final": "gradient_boosting"
+  },
+  "explicabilite": {
+    "methode": "SHAP TreeExplainer",
+    "top_features": [
+      {
+        "feature": "score_moyen",
+        "importance": 0.509425
+      },
+      {
+        "feature": "credits_etudies",
+        "importance": 0.312151
+      },
+      {
+        "feature": "nb_semaines_actives",
+        "importance": 0.307758
+      },
+      {
+        "feature": "total_clics_total",
+        "importance": 0.240794
+      },
+      {
+        "feature": "taux_retard",
+        "importance": 0.155567
+      },
+      {
+        "feature": "highest_education_Lower Than A Level",
+        "importance": 0.090921
+      },
+      {
+        "feature": "aucune_soumission",
+        "importance": 0.066856
+      },
+      {
+        "feature": "aucun_engagement",
+        "importance": 0.056677
+      },
+      {
+        "feature": "imd_band_20-30%",
+        "importance": 0.031743
+      },
+      {
+        "feature": "region_Scotland",
+        "importance": 0.025997
+      }
+    ],
+    "top3_raisons_francais": [
+      "Score moyen aux évaluations = 0.0/100",
+      "Crédits inscrits",
+      "Semaines avec activité VLE (sem. 1-4) = 0 semaine(s)"
+    ]
+  },
+  "equite": {
+    "description": "AUC, TPR, FPR et taux_signale (seuil 0.5) par sous-groupe",
+    "modele": "gradient_boosting",
+    "ecarts_auc_max": {
+      "genre": 0.0278,
+      "situation_handicap": 0.0328,
+      "imd_band": 0.0463,
+      "age_band": 0.0837
+    },
+    "details": {
+      "genre": [
+        {
+          "groupe": "F",
+          "n": 2887,
+          "taux_abandon_reel": 0.2965,
+          "taux_signale_seuil_05": 0.2044,
+          "auc": 0.8406,
+          "tpr": 0.5467,
+          "fpr": 0.0601
+        },
+        {
+          "groupe": "M",
+          "n": 3584,
+          "taux_abandon_reel": 0.3027,
+          "taux_signale_seuil_05": 0.2143,
+          "auc": 0.8128,
+          "tpr": 0.5217,
+          "fpr": 0.0808
+        }
+      ],
+      "situation_handicap": [
+        {
+          "groupe": "N",
+          "n": 5834,
+          "taux_abandon_reel": 0.2936,
+          "taux_signale_seuil_05": 0.2069,
+          "auc": 0.8285,
+          "tpr": 0.5388,
+          "fpr": 0.0689
+        },
+        {
+          "groupe": "Y",
+          "n": 637,
+          "taux_abandon_reel": 0.3579,
+          "taux_signale_seuil_05": 0.237,
+          "auc": 0.7957,
+          "tpr": 0.4868,
+          "fpr": 0.0978
+        }
+      ],
+      "imd_band": [
+        {
+          "groupe": "0-10%",
+          "n": 698,
+          "taux_abandon_reel": 0.3653,
+          "taux_signale_seuil_05": 0.298,
+          "auc": 0.8139,
+          "tpr": 0.5765,
+          "fpr": 0.1377
+        },
+        {
+          "groupe": "10-20",
+          "n": 718,
+          "taux_abandon_reel": 0.3468,
+          "taux_signale_seuil_05": 0.2646,
+          "auc": 0.8334,
+          "tpr": 0.5944,
+          "fpr": 0.0896
+        },
+        {
+          "groupe": "20-30%",
+          "n": 691,
+          "taux_abandon_reel": 0.3459,
+          "taux_signale_seuil_05": 0.2576,
+          "auc": 0.8294,
+          "tpr": 0.5774,
+          "fpr": 0.0885
+        },
+        {
+          "groupe": "30-40%",
+          "n": 668,
+          "taux_abandon_reel": 0.2904,
+          "taux_signale_seuil_05": 0.1871,
+          "auc": 0.8135,
+          "tpr": 0.4691,
+          "fpr": 0.0717
+        },
+        {
+          "groupe": "40-50%",
+          "n": 677,
+          "taux_abandon_reel": 0.3072,
+          "taux_signale_seuil_05": 0.1994,
+          "auc": 0.8078,
+          "tpr": 0.5096,
+          "fpr": 0.0618
+        },
+        {
+          "groupe": "50-60%",
+          "n": 638,
+          "taux_abandon_reel": 0.29,
+          "taux_signale_seuil_05": 0.1803,
+          "auc": 0.8074,
+          "tpr": 0.5081,
+          "fpr": 0.0464
+        },
+        {
+          "groupe": "60-70%",
+          "n": 569,
+          "taux_abandon_reel": 0.297,
+          "taux_signale_seuil_05": 0.1775,
+          "auc": 0.8426,
+          "tpr": 0.4852,
+          "fpr": 0.0475
+        },
+        {
+          "groupe": "70-80%",
+          "n": 561,
+          "taux_abandon_reel": 0.2585,
+          "taux_signale_seuil_05": 0.1818,
+          "auc": 0.8359,
+          "tpr": 0.5103,
+          "fpr": 0.0673
+        },
+        {
+          "groupe": "80-90%",
+          "n": 503,
+          "taux_abandon_reel": 0.2584,
+          "taux_signale_seuil_05": 0.1789,
+          "auc": 0.8171,
+          "tpr": 0.4923,
+          "fpr": 0.0697
+        },
+        {
+          "groupe": "90-100%",
+          "n": 531,
+          "taux_abandon_reel": 0.2467,
+          "taux_signale_seuil_05": 0.1563,
+          "auc": 0.8276,
+          "tpr": 0.5496,
+          "fpr": 0.0275
+        },
+        {
+          "groupe": "?",
+          "n": 217,
+          "taux_abandon_reel": 0.1659,
+          "taux_signale_seuil_05": 0.1429,
+          "auc": 0.7963,
+          "tpr": 0.5,
+          "fpr": 0.0718
+        }
+      ],
+      "age_band": [
+        {
+          "groupe": "0-35",
+          "n": 4530,
+          "taux_abandon_reel": 0.3051,
+          "taux_signale_seuil_05": 0.223,
+          "auc": 0.8264,
+          "tpr": 0.5485,
+          "fpr": 0.0801
+        },
+        {
+          "groupe": "35-55",
+          "n": 1899,
+          "taux_abandon_reel": 0.2875,
+          "taux_signale_seuil_05": 0.1796,
+          "auc": 0.8249,
+          "tpr": 0.4927,
+          "fpr": 0.0532
+        },
+        {
+          "groupe": "55<=",
+          "n": 42,
+          "taux_abandon_reel": 0.3095,
+          "taux_signale_seuil_05": 0.1667,
+          "auc": 0.7427,
+          "tpr": 0.5385,
+          "fpr": 0.0
+        }
+      ]
+    }
+  },
+  "modele_retenu": "gradient_boosting",
+  "importance_variables": [
+    {
+      "feature": "score_moyen",
+      "importance": 0.509425
+    },
+    {
+      "feature": "credits_etudies",
+      "importance": 0.312151
+    },
+    {
+      "feature": "nb_semaines_actives",
+      "importance": 0.307758
+    },
+    {
+      "feature": "total_clics_total",
+      "importance": 0.240794
+    },
+    {
+      "feature": "taux_retard",
+      "importance": 0.155567
+    },
+    {
+      "feature": "highest_education_Lower Than A Level",
+      "importance": 0.090921
+    },
+    {
+      "feature": "aucune_soumission",
+      "importance": 0.066856
+    },
+    {
+      "feature": "aucun_engagement",
+      "importance": 0.056677
+    },
+    {
+      "feature": "imd_band_20-30%",
+      "importance": 0.031743
+    },
+    {
+      "feature": "region_Scotland",
+      "importance": 0.025997
+    },
+    {
+      "feature": "region_Wales",
+      "importance": 0.025897
+    },
+    {
+      "feature": "nb_soumissions",
+      "importance": 0.025111
+    },
+    {
+      "feature": "genre_M",
+      "importance": 0.02411
+    },
+    {
+      "feature": "region_East Midlands Region",
+      "importance": 0.023189
+    },
+    {
+      "feature": "nb_tentatives_precedentes",
+      "importance": 0.02175
+    }
+  ],
+  "figures": [
+    "roc_aleatoire.png",
+    "roc_temporel.png",
+    "lift_gradient_boosting.png",
+    "calibration_gradient_boosting.png",
+    "importance_shap.png",
+    "auc_par_fenetre.png",
+    "equite_par_groupe.png"
+  ],
+  "ablation_variables_sensibles": {
+    "reference": {
+      "variables_exclues": [],
+      "auc": 0.8429,
+      "lift_top10pct": 3.0337,
+      "delta_auc": 0.0
+    },
+    "sans_age_band": {
+      "variables_exclues": [
+        "age_band"
+      ],
+      "auc": 0.842,
+      "lift_top10pct": 3.0286,
+      "delta_auc_vs_reference": 0.0009
+    },
+    "sans_imd_band": {
+      "variables_exclues": [
+        "imd_band"
+      ],
+      "auc": 0.8422,
+      "lift_top10pct": 3.0388,
+      "delta_auc_vs_reference": 0.0007
+    },
+    "sans_region": {
+      "variables_exclues": [
+        "region"
+      ],
+      "auc": 0.8416,
+      "lift_top10pct": 3.0184,
+      "delta_auc_vs_reference": 0.0013
+    },
+    "sans_highest_education": {
+      "variables_exclues": [
+        "highest_education"
+      ],
+      "auc": 0.8417,
+      "lift_top10pct": 3.0542,
+      "delta_auc_vs_reference": 0.0013
+    },
+    "sans_toutes_variables_sensibles": {
+      "variables_exclues": [
+        "genre",
+        "age_band",
+        "imd_band",
+        "region",
+        "highest_education"
+      ],
+      "auc": 0.8407,
+      "lift_top10pct": 2.9979,
+      "delta_auc_vs_reference": 0.0022
+    },
+    "_INVALIDE": "Pipeline v3 (LabelEncoder, sans genre) — AUC_ref=0.8429 != 0.8254. Voir ablation_v4."
+  },
+  "bootstrap_confidence_intervals": {
+    "methode": "bootstrap_percentile",
+    "n_resamples": 1000,
+    "graine": 42,
+    "n_resamples_valides": 1000,
+    "auc": {
+      "mean": 0.8427,
+      "ic95_lower": 0.8317,
+      "ic95_upper": 0.854
+    },
+    "lift_top10pct": {
+      "mean": 3.0425,
+      "ic95_lower": 2.9271,
+      "ic95_upper": 3.1637
+    },
+    "_INVALIDE": "Pipeline v3 (LabelEncoder, sans genre) — AUC_mean=0.8427 != 0.8254. Voir bootstrap_v4."
+  },
+  "lift_heuristique_comparatif": {
+    "top_5pct": {
+      "k_pct": 5,
+      "lift_gradient_boosting": 3.2075,
+      "lift_heuristique": 1.8241,
+      "gain_relatif_pct": 75.8
+    },
+    "top_10pct": {
+      "k_pct": 10,
+      "lift_gradient_boosting": 3.0337,
+      "lift_heuristique": 1.6473,
+      "gain_relatif_pct": 84.2
+    },
+    "top_20pct": {
+      "k_pct": 20,
+      "lift_gradient_boosting": 2.6782,
+      "lift_heuristique": 1.6985,
+      "gain_relatif_pct": 57.7
+    },
+    "_INVALIDE": "Pipeline v3 (LabelEncoder, sans genre) — split unique. Voir lift_heuristique_v4."
+  },
+  "ablation_v4": {
+    "aleatoire": {
+      "reference": {
+        "auc": 0.8254,
+        "f1": 0.6269,
+        "brier": 0.1392,
+        "lift5": 3.1997,
+        "lift10": 3.0195,
+        "lift20": 2.5738,
+        "fpr_imd_0_10": 0.1377,
+        "fpr_imd_90_100": 0.0275
+      },
+      "sans_genre": {
+        "auc": 0.8229,
+        "f1": 0.6254,
+        "brier": 0.1397,
+        "lift5": 3.1584,
+        "lift10": 3.0092,
+        "lift20": 2.5764,
+        "d_auc": -0.0025,
+        "fpr_imd_0_10": 0.1354,
+        "fpr_imd_90_100": 0.0275
+      },
+      "sans_age_band": {
+        "auc": 0.8246,
+        "f1": 0.624,
+        "brier": 0.1394,
+        "lift5": 3.1687,
+        "lift10": 2.9989,
+        "lift20": 2.5764,
+        "d_auc": -0.0008,
+        "fpr_imd_0_10": 0.14,
+        "fpr_imd_90_100": 0.03
+      },
+      "sans_imd_band": {
+        "auc": 0.8254,
+        "f1": 0.6279,
+        "brier": 0.1392,
+        "lift5": 3.1893,
+        "lift10": 3.0092,
+        "lift20": 2.5867,
+        "d_auc": 0.0,
+        "fpr_imd_0_10": 0.14,
+        "fpr_imd_90_100": 0.03
+      },
+      "sans_region": {
+        "auc": 0.8245,
+        "f1": 0.628,
+        "brier": 0.1399,
+        "lift5": 3.1584,
+        "lift10": 2.9783,
+        "lift20": 2.5841,
+        "d_auc": -0.0009,
+        "fpr_imd_0_10": 0.1422,
+        "fpr_imd_90_100": 0.0325
+      },
+      "sans_highest_education": {
+        "auc": 0.8232,
+        "f1": 0.6264,
+        "brier": 0.1396,
+        "lift5": 3.21,
+        "lift10": 3.0092,
+        "lift20": 2.5893,
+        "d_auc": -0.0022,
+        "fpr_imd_0_10": 0.1377,
+        "fpr_imd_90_100": 0.025
+      },
+      "sans_TOUTES": {
+        "auc": 0.8208,
+        "f1": 0.6264,
+        "brier": 0.1405,
+        "lift5": 3.1068,
+        "lift10": 2.9783,
+        "lift20": 2.5841,
+        "d_auc": -0.0046,
+        "fpr_imd_0_10": 0.1377,
+        "fpr_imd_90_100": 0.03
+      }
+    },
+    "temporel": {
+      "reference": {
+        "auc": 0.7914,
+        "f1": 0.6088,
+        "brier": 0.1607,
+        "lift5": 2.8294,
+        "lift10": 2.7223,
+        "lift20": 2.345,
+        "fpr_imd_0_10": 0.1092,
+        "fpr_imd_90_100": 0.0802
+      },
+      "sans_genre": {
+        "auc": 0.7899,
+        "f1": 0.6111,
+        "brier": 0.1612,
+        "lift5": 2.8042,
+        "lift10": 2.7175,
+        "lift20": 2.3481,
+        "d_auc": -0.0015,
+        "fpr_imd_0_10": 0.1075,
+        "fpr_imd_90_100": 0.0737
+      },
+      "sans_age_band": {
+        "auc": 0.7903,
+        "f1": 0.6101,
+        "brier": 0.1613,
+        "lift5": 2.8388,
+        "lift10": 2.7175,
+        "lift20": 2.3457,
+        "d_auc": -0.0011,
+        "fpr_imd_0_10": 0.1118,
+        "fpr_imd_90_100": 0.0812
+      },
+      "sans_imd_band": {
+        "auc": 0.7908,
+        "f1": 0.6105,
+        "brier": 0.1609,
+        "lift5": 2.842,
+        "lift10": 2.7301,
+        "lift20": 2.352,
+        "d_auc": -0.0006,
+        "fpr_imd_0_10": 0.1058,
+        "fpr_imd_90_100": 0.0634
+      },
+      "sans_region": {
+        "auc": 0.7937,
+        "f1": 0.6119,
+        "brier": 0.1599,
+        "lift5": 2.8199,
+        "lift10": 2.7254,
+        "lift20": 2.3568,
+        "d_auc": 0.0023,
+        "fpr_imd_0_10": 0.1067,
+        "fpr_imd_90_100": 0.0812
+      },
+      "sans_highest_education": {
+        "auc": 0.7895,
+        "f1": 0.612,
+        "brier": 0.1618,
+        "lift5": 2.8514,
+        "lift10": 2.727,
+        "lift20": 2.3292,
+        "d_auc": -0.0019,
+        "fpr_imd_0_10": 0.122,
+        "fpr_imd_90_100": 0.0737
+      },
+      "sans_TOUTES": {
+        "auc": 0.791,
+        "f1": 0.6161,
+        "brier": 0.1605,
+        "lift5": 2.8168,
+        "lift10": 2.716,
+        "lift20": 2.3536,
+        "d_auc": -0.0004,
+        "fpr_imd_0_10": 0.1126,
+        "fpr_imd_90_100": 0.0681
+      }
+    }
+  },
+  "bootstrap_v4": {
+    "aleatoire": {
+      "auc_obs": 0.8254,
+      "ic95_auc": [
+        0.814,
+        0.8372
+      ],
+      "lift10_obs": 3.0195,
+      "ic95_lift10": [
+        2.9126,
+        3.1423
+      ],
+      "diff_auc_obs": 0.0467,
+      "ic95_diff_auc": [
+        0.038,
+        0.0556
+      ],
+      "diff_inclut_zero": false,
+      "n_resamples_valides": 1000,
+      "n_etudiants_test": 5757
+    },
+    "temporel": {
+      "auc_obs": 0.7914,
+      "ic95_auc": [
+        0.7838,
+        0.7984
+      ],
+      "lift10_obs": 2.7223,
+      "ic95_lift10": [
+        2.6647,
+        2.7848
+      ],
+      "diff_auc_obs": 0.0187,
+      "ic95_diff_auc": [
+        0.0122,
+        0.0248
+      ],
+      "diff_inclut_zero": false,
+      "n_resamples_valides": 1000,
+      "n_etudiants_test": 17259
+    }
+  },
+  "lift_heuristique_v4": {
+    "pipeline": "pd.get_dummies, graine=42, GradientBoostingClassifier(n_estimators=200,max_depth=4)",
+    "bootstrap": "1000 resamples par etudiant, methode percentile",
+    "aleatoire": {
+      "top_5pct": {
+        "k_pct": 5,
+        "lift_gradient_boosting": 3.1997,
+        "lift_heuristique": 2.6217,
+        "diff_obs": 0.578,
+        "ic95_diff": [
+          0.405,
+          0.7305
+        ],
+        "diff_inclut_zero": false
+      },
+      "top_10pct": {
+        "k_pct": 10,
+        "lift_gradient_boosting": 3.0195,
+        "lift_heuristique": 2.7361,
+        "diff_obs": 0.2834,
+        "ic95_diff": [
+          0.1997,
+          0.3956
+        ],
+        "diff_inclut_zero": false
+      },
+      "top_20pct": {
+        "k_pct": 20,
+        "lift_gradient_boosting": 2.5738,
+        "lift_heuristique": 2.4295,
+        "diff_obs": 0.1443,
+        "ic95_diff": [
+          0.0807,
+          0.2038
+        ],
+        "diff_inclut_zero": false
+      }
+    },
+    "temporel": {
+      "top_5pct": {
+        "k_pct": 5,
+        "lift_gradient_boosting": 2.8294,
+        "lift_heuristique": 2.319,
+        "diff_obs": 0.5104,
+        "ic95_diff": [
+          0.3968,
+          0.5696
+        ],
+        "diff_inclut_zero": false
+      },
+      "top_10pct": {
+        "k_pct": 10,
+        "lift_gradient_boosting": 2.7223,
+        "lift_heuristique": 2.4844,
+        "diff_obs": 0.2379,
+        "ic95_diff": [
+          0.1845,
+          0.2845
+        ],
+        "diff_inclut_zero": false
+      },
+      "top_20pct": {
+        "k_pct": 20,
+        "lift_gradient_boosting": 2.345,
+        "lift_heuristique": 2.2922,
+        "diff_obs": 0.0528,
+        "ic95_diff": [
+          0.0151,
+          0.0873
+        ],
+        "diff_inclut_zero": false
+      }
+    }
+  }
+}

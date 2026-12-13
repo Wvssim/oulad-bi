@@ -1,0 +1,31 @@
+# Lancement local complet (backend + frontend), independant du DWH Postgres
+# (le backend lit les instantanes CSV deja exportes dans backend/data/).
+# Usage : docker compose up --build
+# Puis ouvrir http://localhost:5173
+
+services:
+  backend:
+    build:
+      context: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      ALLOWED_ORIGINS: "http://localhost:5173"
+      SQLITE_PATH: "/app/state/interventions.db"
+    volumes:
+      - backend_interventions:/app/state
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_URL: "http://localhost:8000"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  backend_interventions:

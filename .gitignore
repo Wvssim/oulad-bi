@@ -50,3 +50,11 @@ Thumbs.db
 # Garder les dossiers vides versionnés
 !**/.gitkeep
 .tools/
+
+# Livrables ZIP (binaires, reproductibles)
+livraison_*.zip
+assets_rapport_pfa.zip
+
+# Exports CSV DWH backend (reproductibles via ETL)
+backend/data/*.csv
+backend/data/*.parquet

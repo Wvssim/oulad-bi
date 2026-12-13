@@ -1,0 +1,696 @@
+/* ======================================================
+   OULAD BI — Design system dark (inspiré du CRM de référence)
+   ====================================================== */
+
+:root {
+  /* Surfaces */
+  --fond:       #111111;
+  --sidebar:    #161616;
+  --surface:    #1c1c1c;
+  --surface-2:  #242424;
+
+  /* Bordures */
+  --bordure:       rgba(255, 255, 255, 0.08);
+  --bordure-forte: rgba(255, 255, 255, 0.14);
+
+  /* Texte */
+  --texte:      #f0f0f0;
+  --texte-att:  #71717a;
+  --texte-att-2: #52525b;
+
+  /* Accents */
+  --vert:   #22c55e;
+  --rouge:  #ef4444;
+  --ambre:  #f59e0b;
+  --violet: #a855f7;
+  --bleu:   #3b82f6;
+
+  /* Tokens */
+  --rayon: 10px;
+  --ombre: 0 1px 4px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+
+/* ── Thème clair ────────────────────────────────────── */
+[data-theme="light"] {
+  --fond:       #f4f4f5;
+  --sidebar:    #ffffff;
+  --surface:    #ffffff;
+  --surface-2:  #f0f0f1;
+
+  --bordure:       rgba(0, 0, 0, 0.08);
+  --bordure-forte: rgba(0, 0, 0, 0.12);
+
+  --texte:       #18181b;
+  --texte-att:   #71717a;
+  --texte-att-2: #a1a1aa;
+
+  --ombre: 0 1px 4px rgba(0, 0, 0, 0.07), 0 0 0 1px rgba(0, 0, 0, 0.04);
+}
+
+* { box-sizing: border-box; }
+
+html, body, #root { height: 100%; }
+
+body {
+  margin: 0;
+  font-family: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--fond);
+  color: var(--texte);
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--bleu); text-decoration: none; }
+button { font-family: inherit; }
+
+/* ── Shell ─────────────────────────────────────────── */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ── Sidebar ────────────────────────────────────────── */
+.barre-laterale {
+  width: 232px;
+  background: var(--sidebar);
+  border-right: 1px solid var(--bordure);
+  color: var(--texte);
+  padding: 16px 12px 20px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Logo / marque */
+.barre-laterale .logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px 14px;
+  border-bottom: 1px solid var(--bordure);
+  margin-bottom: 4px;
+}
+
+.barre-laterale .logo-svg {
+  flex-shrink: 0;
+  color: var(--texte);
+  opacity: 0.9;
+}
+
+.barre-laterale .logo-textes {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+
+.barre-laterale .logo-nom {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--texte);
+  letter-spacing: -0.02em;
+}
+
+.barre-laterale .logo-badge {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--bleu);
+  background: rgba(59, 130, 246, 0.14);
+  border-radius: 4px;
+  padding: 1px 5px;
+  letter-spacing: 0.02em;
+}
+
+.barre-laterale nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.barre-laterale nav a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--texte-att);
+  padding: 9px 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background 0.12s, color 0.12s;
+}
+
+.barre-laterale nav a:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--texte);
+}
+
+.barre-laterale nav a.actif {
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--texte);
+  font-weight: 600;
+}
+
+.nav-icone {
+  width: 16px;
+  height: 16px;
+  opacity: 0.7;
+  flex-shrink: 0;
+}
+
+.barre-laterale nav a.actif .nav-icone {
+  opacity: 1;
+}
+
+/* Footer sidebar */
+.sidebar-footer {
+  margin-top: auto;
+  padding: 10px 8px 0;
+  border-top: 1px solid var(--bordure);
+  font-size: 12px;
+  color: var(--texte-att-2);
+  line-height: 1.6;
+}
+
+/* ── Contenu principal ──────────────────────────────── */
+.contenu {
+  flex: 1;
+  padding: 28px 32px;
+  overflow-y: auto;
+}
+
+.contenu h2 {
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--texte);
+}
+
+.sous-titre {
+  color: var(--texte-att);
+  margin: 0 0 22px;
+  font-size: 13.5px;
+}
+
+/* ── Mobile ─────────────────────────────────────────── */
+.barre-mobile { display: none; }
+
+@media (max-width: 860px) {
+  .app-shell { flex-direction: column; }
+
+  .barre-laterale {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    gap: 0;
+  }
+
+  .barre-laterale .logo { flex: 1; }
+  .barre-laterale nav { display: none; }
+  .nav-principale { display: none; }
+  .sidebar-footer { display: none; }
+
+  .barre-laterale.ouverte .nav-principale {
+    display: flex;
+    position: absolute;
+    top: 52px;
+    left: 0;
+    right: 0;
+    background: var(--sidebar);
+    border-bottom: 1px solid var(--bordure);
+    padding: 10px 12px;
+    z-index: 10;
+  }
+
+  .barre-mobile {
+    display: inline-flex;
+    background: none;
+    border: 1px solid var(--bordure);
+    color: var(--texte);
+    border-radius: 8px;
+    padding: 6px 10px;
+    cursor: pointer;
+    font-size: 15px;
+  }
+
+  .contenu { padding: 20px 16px; }
+}
+
+/* ── Cartes KPI ─────────────────────────────────────── */
+.grille-kpi {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 14px;
+  margin-bottom: 28px;
+}
+
+.carte-kpi {
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  padding: 20px 20px 18px;
+  box-shadow: var(--ombre);
+  position: relative;
+  overflow: hidden;
+}
+
+.carte-kpi.kpi-bleu   { --kpi-couleur: var(--bleu); }
+.carte-kpi.kpi-violet { --kpi-couleur: var(--violet); }
+.carte-kpi.kpi-vert   { --kpi-couleur: var(--vert); }
+.carte-kpi.kpi-rouge  { --kpi-couleur: var(--rouge); }
+.carte-kpi.kpi-ambre  { --kpi-couleur: var(--ambre); }
+
+.carte-kpi .kpi-en-tete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.carte-kpi .libelle {
+  font-size: 11.5px;
+  color: var(--texte-att);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+
+/* Badge de tendance (ex: ● 31.2 %) */
+.carte-kpi .kpi-dot {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 20px;
+  background: rgba(255,255,255,0.06);
+  color: var(--texte-att);
+  flex-shrink: 0;
+}
+
+.carte-kpi .valeur {
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--texte);
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.carte-kpi .kpi-sous {
+  font-size: 12px;
+  color: var(--texte-att-2);
+  margin-top: 5px;
+}
+
+/* ── Cartes génériques ──────────────────────────────── */
+.carte {
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  padding: 18px 20px;
+  box-shadow: var(--ombre);
+  margin-bottom: 20px;
+}
+
+.carte h3 {
+  margin: 0 0 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--texte);
+}
+
+.grille-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+@media (max-width: 860px) {
+  .grille-2 { grid-template-columns: 1fr; }
+}
+
+/* ── Filtres / barre de recherche ───────────────────── */
+.barre-filtres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+  align-items: center;
+}
+
+.barre-filtres select,
+.barre-filtres input {
+  border: 1px solid var(--bordure-forte);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 13.5px;
+  background: var(--surface-2);
+  color: var(--texte);
+  outline: none;
+  transition: border-color 0.12s;
+}
+
+.barre-filtres select:focus,
+.barre-filtres input:focus {
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+/* ── Tableaux ───────────────────────────────────────── */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+thead th {
+  text-align: left;
+  color: var(--texte-att);
+  font-weight: 600;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--bordure);
+}
+
+tbody td {
+  padding: 10px 10px;
+  border-bottom: 1px solid var(--bordure);
+  color: var(--texte);
+}
+
+tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
+
+.tableau-scroll { overflow-x: auto; }
+
+/* ── Badges résultat ────────────────────────────────── */
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.badge-pass,
+.badge-distinction {
+  background: rgba(34, 197, 94, 0.15);
+  color: #4ade80;
+}
+
+.badge-fail {
+  background: rgba(239, 68, 68, 0.15);
+  color: #f87171;
+}
+
+.badge-withdrawn {
+  background: rgba(245, 158, 11, 0.15);
+  color: #fbbf24;
+}
+
+/* Badges intervention */
+.badge-ouverte {
+  background: rgba(239, 68, 68, 0.15);
+  color: #f87171;
+}
+
+.badge-en_cours {
+  background: rgba(245, 158, 11, 0.15);
+  color: #fbbf24;
+}
+
+.badge-cloturee {
+  background: rgba(34, 197, 94, 0.15);
+  color: #4ade80;
+}
+
+/* Pastille risque */
+.pastille-risque {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.pastille-risque .point {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+/* ── Boutons ────────────────────────────────────────── */
+.bouton {
+  border: none;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.12s, opacity 0.12s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bouton-primaire {
+  background: #fff;
+  color: #111;
+}
+
+.bouton-primaire:hover { background: #e5e5e5; }
+
+.bouton-secondaire {
+  background: var(--surface-2);
+  border: 1px solid var(--bordure-forte);
+  color: var(--texte);
+}
+
+.bouton-secondaire:hover { background: #2c2c2c; }
+
+.bouton-danger {
+  background: rgba(239, 68, 68, 0.12);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.bouton-danger:hover { background: rgba(239, 68, 68, 0.2); }
+
+.bouton:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ── États de chargement ────────────────────────────── */
+.etat-chargement,
+.etat-vide {
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--texte-att);
+  font-size: 14px;
+}
+
+.etat-erreur {
+  padding: 14px 18px;
+  background: rgba(239, 68, 68, 0.1);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  border-radius: var(--rayon);
+  font-size: 14px;
+}
+
+/* ── Pagination ─────────────────────────────────────── */
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  font-size: 13.5px;
+  color: var(--texte-att);
+}
+
+/* ── Formulaires ────────────────────────────────────── */
+.champ {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 14px;
+}
+
+.champ label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--texte-att);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.champ input,
+.champ select,
+.champ textarea {
+  border: 1px solid var(--bordure-forte);
+  border-radius: 8px;
+  padding: 9px 11px;
+  font-size: 14px;
+  font-family: inherit;
+  background: var(--surface-2);
+  color: var(--texte);
+  outline: none;
+  transition: border-color 0.12s;
+}
+
+.champ input:focus,
+.champ select:focus,
+.champ textarea:focus {
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+/* ── Modale ─────────────────────────────────────────── */
+.fond-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 20;
+  backdrop-filter: blur(2px);
+}
+
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--bordure-forte);
+  border-radius: 12px;
+  padding: 22px;
+  width: 100%;
+  max-width: 440px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+/* ── Divers ─────────────────────────────────────────── */
+.fil-ariane {
+  font-size: 13px;
+  color: var(--texte-att-2);
+  margin-bottom: 10px;
+}
+
+.lien-retour {
+  font-size: 13.5px;
+  margin-bottom: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--texte-att);
+}
+
+.lien-retour:hover { color: var(--texte); }
+
+/* ── Boîte info (AtRisk conseil) ────────────────────── */
+.boite-info {
+  background: rgba(59, 130, 246, 0.1);
+  border: 1px solid rgba(59, 130, 246, 0.25);
+  border-radius: 8px;
+  padding: 10px 16px;
+  margin-bottom: 14px;
+  font-size: 13.5px;
+  color: var(--texte);
+}
+
+/* ── Boîte avertissement (Modele) ───────────────────── */
+.boite-avertissement {
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.25);
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  font-size: 13.5px;
+  color: var(--texte);
+  line-height: 1.6;
+}
+
+/* ── Métriques inline (Modele) ──────────────────────── */
+.metrique-carte {
+  background: var(--surface-2);
+  border: 1px solid var(--bordure);
+  border-radius: 8px;
+  padding: 12px 16px;
+  min-width: 140px;
+}
+
+.metrique-carte .valeur {
+  font-size: 1.5em;
+  font-weight: 700;
+  color: var(--texte);
+}
+
+.metrique-carte .label {
+  font-size: 12px;
+  color: var(--texte-att);
+  margin-top: 2px;
+}
+
+/* ── Overrides thème clair ──────────────────────────── */
+[data-theme="light"] .barre-laterale nav a:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+[data-theme="light"] .barre-laterale nav a.actif {
+  background: rgba(0, 0, 0, 0.07);
+}
+
+[data-theme="light"] tbody tr:hover {
+  background: rgba(0, 0, 0, 0.025);
+}
+
+[data-theme="light"] .barre-mobile {
+  border-color: var(--bordure);
+  color: var(--texte);
+}
+
+[data-theme="light"] .bouton-primaire {
+  background: #18181b;
+  color: #ffffff;
+}
+
+[data-theme="light"] .bouton-primaire:hover {
+  background: #3f3f46;
+}
+
+[data-theme="light"] .bouton-secondaire {
+  background: var(--surface-2);
+  border-color: var(--bordure-forte);
+  color: var(--texte);
+}
+
+[data-theme="light"] .bouton-secondaire:hover {
+  background: #e4e4e7;
+}
+
+/* Toggle thème */
+.btn-theme {
+  margin-left: auto;
+  background: none;
+  border: none;
+  color: var(--texte-att);
+  cursor: pointer;
+  padding: 4px 5px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  transition: color 0.12s, background 0.12s;
+}
+
+.btn-theme:hover {
+  color: var(--texte);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="light"] .btn-theme:hover {
+  background: rgba(0, 0, 0, 0.06);
+}

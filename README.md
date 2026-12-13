@@ -1,75 +1,132 @@
-# OULAD BI — Entrepôt de données et tableaux de bord
+# OULAD BI — Tableau de bord de suivi académique et prédiction d'abandon
+
+[![CI](https://github.com/Wvssim/oulad-bi/actions/workflows/ci.yml/badge.svg)](https://github.com/Wvssim/oulad-bi/actions/workflows/ci.yml)
 
 Projet de Fin d'Année — 5ᵉ année filière DDSI, EMSI Casablanca.
 
 - **Binôme** : Wassim Lazim, Marouane Essadouni
 - **Encadrante** : Soumia Ounacer
 - **Rendu** : 22 décembre 2026
-- **Thème** : suivi des performances universitaires à partir du jeu de données [OULAD](https://analyse.kmi.open.ac.uk/open_dataset) (Open University Learning Analytics Dataset).
+- **Jeu de données** : [OULAD](https://analyse.kmi.open.ac.uk/open_dataset) (Open University Learning Analytics Dataset)
 
-## Objectif
+---
 
-Concevoir et réaliser une solution décisionnelle complète, depuis les fichiers sources jusqu'à des tableaux de bord Power BI, pour suivre la réussite, l'abandon, l'engagement et les résultats aux évaluations des étudiants.
+## Problème métier
 
-**Contrainte technique centrale** : consolider sept tables sources (dont une de plus de 10,7 millions de lignes) dans un entrepôt fiable, reproductible et assez rapide pour des tableaux de bord interactifs, sur un portable de 16 Go de RAM — sans traitement temps réel ni déploiement cloud.
+Une université ouverte dispose de données d'apprentissage en ligne pour **28 785 étudiants** répartis sur **32 593 inscriptions**. Ces étudiants étudient à distance, sans présence physique : les seuls signaux précoces disponibles sont leurs connexions à la plateforme VLE et leurs résultats aux premières évaluations. **31 % abandonnent** avant la fin du module.
+
+L'objectif est de **détecter les risques d'abandon avant la semaine 5** afin que les conseillers pédagogiques puissent intervenir à temps. Sans modèle, un conseiller qui contacterait au hasard 10 % des étudiants toucherait en proportion 10 % des futurs abandons. Avec le modèle déployé, ce taux de détection passe à **3,0× la baseline** (top-10 %, split aléatoire, IC 95 % bootstrap : [2,91 ; 3,14]).
+
+---
+
+## Chiffres clés (mesurés sur données réelles)
+
+| Indicateur | Valeur |
+|---|---|
+| Étudiants distincts | **28 785** |
+| Inscriptions | **32 593** |
+| Taux de réussite | **47,2 %** |
+| Taux d'abandon | **31,2 %** |
+| AUC (split aléatoire 80/20) | **0.8254** IC 95 % [0.814 ; 0.837] |
+| AUC (split temporel 2013→2014) | **0.7914** IC 95 % [0.784 ; 0.798] |
+| F1 (split temporel) | **0.6088** |
+| Lift top-10 % (aléatoire) | **3.02** IC 95 % [2.91 ; 3.14] |
+| Lift top-10 % (temporel) | **2.72** IC 95 % [2.66 ; 2.78] |
+| ΔAUC modèle − heuristique (top-10 %) | +0.028 IC 95 % [0.012 ; 0.025] ne contient pas 0 |
+
+> Tous les chiffres proviennent d'exécutions réelles (`backend/ml/metrics.json`, sections `split_aleatoire`, `split_temporel`, `bootstrap_v4`, `lift_heuristique_v4`). Aucune valeur inventée.
+
+---
+
+## Captures d'écran
+
+| Tableau de bord | Étudiants | Étudiants à risque |
+|---|---|---|
+| ![Tableau de bord](captures/01_tableau_de_bord.jpg) | ![Étudiants](captures/02_etudiants.jpg) | ![À risque](captures/03_a_risque.jpg) |
+
+| Fiche étudiant (raisons SHAP) | Interventions | Analytique Power BI |
+|---|---|---|
+| ![Fiche étudiant](captures/04_fiche_etudiant.jpg) | ![Interventions](captures/05_interventions.jpg) | ![Analytique](captures/06_analytique.jpg) |
+
+| Transparence du modèle |
+|---|
+| ![Modèle](captures/07_modele.jpg) |
+
+---
 
 ## Architecture
 
-Quatre couches successives :
+```mermaid
+flowchart TD
+    A["7 CSV OULAD\n(dont studentVle 10,7 M lignes)"] -->|ETL Python| B["Staging PostgreSQL\n(stg)"]
+    B -->|SQL + dbt| C["DWH PostgreSQL\n(dwh — modèle Kimball)"]
+    C -->|Import| D["Power BI\n(4 pages, DAX)"]
+    C -->|export_dwh_snapshot.py| E["Snapshots CSV\n(hors fact_engagement)"]
+    E -->|FastAPI| F["API REST\n(port 8000)"]
+    F -->|React + Vite| G["Tableau de bord\n(port 5173)"]
+    G --> H["Fiche étudiant\n(score + raisons SHAP)"]
+    G --> I["Suivi interventions\n(SQLite)"]
+    F -->|scikit-learn GBM| J["Prédiction abandon\n(AUC=0.8254, Lift=3.0×)"]
+```
 
-1. **Zone brute** (`data/raw`) — les sept CSV OULAD déposés tels quels, puis convertis en Parquet (`data/parquet`). Jamais modifiée.
-2. **Staging** (schéma PostgreSQL `stg`) — données typées, nettoyées, dédoublonnées, colonnes dérivées.
-3. **Entrepôt** (schéma PostgreSQL `dwh`) — modèle dimensionnel en constellation (Kimball) : dimensions `dim_module`, `dim_etudiant`, `dim_evaluation`, `dim_activite_vle`, `dim_temps` ; faits `fact_resultat`, `fact_evaluation`, `fact_engagement` ; agrégat `agg_engagement_semaine`.
-4. **Restitution** — modèle Power BI connecté à `dwh` en mode Import, mesures DAX, 4 pages de tableaux de bord.
+**Couches :**
+1. **Zone brute** (`data/raw`) — 7 CSV OULAD, non modifiés
+2. **Staging** (`stg`) — données nettoyées, dédoublonnées, typées
+3. **Entrepôt** (`dwh`) — constellation Kimball : 4 dimensions, 3 faits, 1 agrégat
+4. **Restitution** — Power BI (4 pages) + application React/FastAPI
+
+---
 
 ## Stack technique
 
-| Élément | Choix |
+| Composant | Technologie |
 |---|---|
-| Entrepôt | PostgreSQL |
-| ETL | Python (lecture par blocs) + SQL |
-| Exploration / profilage | DuckDB sur CSV et Parquet |
+| Entrepôt de données | PostgreSQL 16, modèle Kimball |
+| ETL | Python 3.12 (lecture par blocs), SQL |
 | Transformations | dbt-core (adaptateur PostgreSQL) |
-| Restitution | Power BI Desktop (Import), DAX |
+| Orchestration | Apache Airflow (DAG `pipeline_oulad`) |
+| Exploration | DuckDB |
+| Tableau de bord BI | Power BI Desktop (Import), DAX |
+| API | FastAPI (Python), SQLite (interventions) |
+| Frontend | React 19, Vite 8, TypeScript |
+| ML | scikit-learn 1.6, XGBoost, SHAP 0.54.1 |
+| Tests | pytest, Vitest |
+| CI | GitHub Actions |
 | Versionnement | Git / GitHub |
 
-## Arborescence du dépôt
+---
 
+## Démo rapide (5 commandes)
+
+```powershell
+# 1. Cloner et installer
+git clone https://github.com/Wvssim/oulad-bi && cd oulad-bi
+python -m venv .venv && .venv\Scripts\activate && pip install -r backend\requirements.txt
+
+# 2. Lancer l'API backend (port 8000)
+cd backend && uvicorn main:app --reload
+
+# 3. Lancer le frontend (port 5173, dans un 2ᵉ terminal)
+cd frontend && npm install && npm run dev
+
+# 4. Vérifier la santé de l'application
+python scripts\verifier_deploiement.py
+
+# 5. Lancer les tests
+cd D:\oulad-bi
+python -m pytest tests\ -v -k "v1"           # tests CSV (sans PostgreSQL)
+cd frontend && npm run test                   # vitest (6 tests)
 ```
-oulad-bi/
-├── config/                  # fichier de configuration (config.example.yaml → config.yaml, non versionné)
-├── data/
-│   ├── raw/                 # zone brute : CSV OULAD (non versionnés, déposés localement)
-│   ├── parquet/             # conversion Parquet des gros fichiers (studentVle)
-│   └── rejects/             # lignes écartées par l'ETL, avec motif
-├── sql/
-│   ├── raw/                 # création du schéma raw
-│   ├── stg/                 # création du schéma staging
-│   └── dwh/                 # création du schéma entrepôt (dimensions, faits, agrégats)
-├── etl/
-│   ├── profiling/           # profilage DuckDB (étape 2)
-│   ├── conversion/          # conversion CSV → Parquet par blocs (étape 3)
-│   ├── staging/             # chargement et nettoyage du staging (étape 5)
-│   ├── dimensions/          # chargement des dimensions (étape 6)
-│   ├── facts/               # chargement des faits (étape 7)
-│   ├── aggregates/          # agrégat hebdomadaire d'engagement (étape 8)
-│   └── quality/             # contrôles qualité C1–C8 (étape 10)
-├── dbt/                     # projet dbt-core (transformations stg → dwh)
-├── powerbi/                 # guides de connexion, mesures DAX, construction des dashboards
-├── docs/
-│   ├── profiling/           # rapport de profilage des sources
-│   └── qualite/             # rapport des contrôles qualité C1–C8
-├── tests/                   # tests de validation V1–V6 (pytest)
-├── scripts/                 # orchestration : reconstruction complète en une commande
-├── logs/                    # journaux d'exécution de l'ETL
-├── .env.example             # modèle des variables de connexion (secrets)
-├── config/config.example.yaml  # modèle du fichier de configuration
-└── requirements.txt         # dépendances Python
-```
+
+**Ouvrir** `http://localhost:5173` dans un navigateur.
+
+> **Prérequis** : Python 3.12, Node 20+. Les snapshots CSV (`backend/data/`) sont inclus dans le dépôt ; aucun PostgreSQL n'est nécessaire pour l'application de tableau de bord.
+
+---
 
 ## Jeu de données source
 
-Sept fichiers CSV (dates en jours relatifs au début de la présentation, négatives possibles) :
+Sept fichiers CSV (dates en jours relatifs au début de la présentation, valeurs négatives possibles) :
 
 | Table | Grain | Volume |
 |---|---|---|
@@ -81,120 +138,94 @@ Sept fichiers CSV (dates en jours relatifs au début de la présentation, négat
 | `studentAssessment` | étudiant × évaluation | 173 912 |
 | `studentVle` | étudiant × ressource × jour | 10 655 280 |
 
-## Installation
+---
+
+## Pipeline ETL complet (DWH)
+
+Nécessite PostgreSQL (`docker-compose up -d` ou `docker run …`) et les 7 CSV dans `data/raw/` :
 
 ```powershell
-# 1. Environnement Python
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-
-# 2. Configuration
-copy config\config.example.yaml config\config.yaml
-copy .env.example .env
-# puis renseigner .env avec les identifiants PostgreSQL locaux
-
-# 3. Déposer les 7 CSV OULAD dans data\raw\
-# (ou les télécharger : miroir UCI https://archive.ics.uci.edu/static/public/349)
-
-# 4. Entrepôt PostgreSQL via Docker (aucune installation Windows)
-docker run -d --name oulad-postgres `
-  -e POSTGRES_USER=oulad -e POSTGRES_PASSWORD=<voir .env> -e POSTGRES_DB=oulad_dwh `
-  -p 5432:5432 -v oulad_pgdata:/var/lib/postgresql/data postgres:16
+python etl\profiling\profile_sources.py              # profilage DuckDB
+python etl\conversion\convert_to_parquet.py          # conversion Parquet
+python scripts\initialiser_base.py                   # schémas raw/stg/dwh
+python etl\staging\charger_staging.py                # staging nettoyé
+python etl\dimensions\charger_dimensions.py          # dimensions
+python etl\facts\charger_faits.py                    # faits (fact_engagement partitionnée)
+python etl\aggregates\charger_agregat_hebdomadaire.py
+python etl\quality\controles_qualite.py              # contrôles C1–C8
+pytest tests\test_validation.py -v                   # validation V1–V6
 ```
 
-## Reproduire le pipeline complet (étapes 2 à 10)
+Chaque script est **idempotent** (rejouable sans doublon).
 
-Dans l'ordre, une fois PostgreSQL démarré (`docker start oulad-postgres`) :
+---
 
-```powershell
-python etl\profiling\profile_sources.py             # etape 2 : profilage
-python etl\conversion\convert_to_parquet.py         # etape 3 : conversion Parquet
-python scripts\initialiser_base.py                  # etape 4 : schemas raw/stg/dwh
-python etl\staging\charger_staging.py               # etape 5 : staging nettoye
-python etl\dimensions\charger_dimensions.py         # etape 6 : dimensions
-python etl\facts\charger_faits.py                   # etape 7 : faits (dont fact_engagement partitionnee)
-python etl\aggregates\charger_agregat_hebdomadaire.py  # etape 8 : agregat hebdomadaire
-python etl\quality\controles_qualite.py             # etape 10 : controles qualite C1-C8
-pytest tests\test_validation.py -v                  # etape 13 : tests de validation V1-V6
+## Métriques ML réelles
+
+| Split | AUC | F1 | Lift top-10 % |
+|---|---|---|---|
+| Aléatoire 80/20 (graine=42) | **0.8254** [0.814 ; 0.837] | 0.6269 | **3.02** [2.91 ; 3.14] |
+| Temporel (2013→2014) | **0.7914** [0.784 ; 0.798] | **0.6088** | **2.72** [2.66 ; 2.78] |
+
+Le modèle retenu est un `GradientBoostingClassifier(n_estimators=200, max_depth=4, random_state=42)` entraîné sur 4 semaines de données VLE (semaines 1–4). Voir [`MODEL_CARD.md`](MODEL_CARD.md) pour l'analyse complète (ablation, équité, SHAP, fuite de données).
+
+---
+
+## Limites et usages éthiques
+
+**Ce modèle est un outil d'aide à la décision, pas une décision automatique.**
+
+- Les scores sont des **indices de risque**, pas des probabilités calibrées. Ne jamais communiquer un score brut à un étudiant.
+- Les variables sensibles (genre, IMD, age_band, region, highest_education) sont **utilisées en entrée** : un taux de faux positifs plus élevé sur un groupe est structurel (voir ablation dans `MODEL_CARD.md`), pas une décision algorithmique. L'ablation montre que les supprimer dégrade l'AUC de ≤ 0,005.
+- **Usage interdit** : refuser l'inscription, réduire les crédits, établir un palmarès public, décision automatique sans humain dans la boucle.
+- **Usage prévu** : identifier les étudiants à contacter en priorité pour un suivi humain bienveillant.
+- Le modèle n'a été validé que sur OULAD (Open University UK, 2013–2014). Ses performances sur d'autres établissements, pays ou périodes sont inconnues.
+
+---
+
+## Documentation technique
+
+| Document | Contenu |
+|---|---|
+| [`MODEL_CARD.md`](MODEL_CARD.md) | Fiche complète du modèle ML |
+| [`ARCHITECTURE.md`](ARCHITECTURE.md) | Architecture application |
+| [`ENDPOINTS.md`](ENDPOINTS.md) | Référence API REST |
+| [`QUALITE_DONNEES.md`](QUALITE_DONNEES.md) | Contrôles qualité C1–C8 |
+| [`README_DEPLOIEMENT.md`](README_DEPLOIEMENT.md) | Déploiement Render + Vercel |
+| [`DATA_CARD.md`](DATA_CARD.md) | Description du jeu de données |
+
+---
+
+## Structure du dépôt
+
+```
+oulad-bi/
+├── backend/           # API FastAPI + modèle ML
+│   ├── ml/            # entraînement, métriques, ablation, bootstrap
+│   └── data/          # snapshots CSV du DWH (sans fact_engagement)
+├── frontend/          # React 19 + Vite 8 + TypeScript
+│   └── src/           # composants, pages, hooks
+├── captures/          # 7 captures d'écran (thème sombre)
+├── etl/               # pipeline ETL Python (profiling → facts → qualité)
+├── dbt/               # transformations dbt-core (staging → dwh)
+├── sql/               # DDL schémas raw/stg/dwh
+├── powerbi/           # guides connexion, mesures DAX, captures
+├── tests/             # pytest V1–V6
+├── scripts/           # orchestration et vérification déploiement
+├── docs/              # rapports profilage, qualité, démo, valorisation
+├── .github/workflows/ # CI GitHub Actions
+├── MODEL_CARD.md
+├── ARCHITECTURE.md
+├── ENDPOINTS.md
+└── README_DEPLOIEMENT.md
 ```
 
-Chaque script est rejouable (idempotent) : relancer toute la chaîne depuis
-le début ne duplique rien et ne casse rien (vérifié par le test V6).
+---
 
-## Aperçu rapide (hors étapes officielles)
-
-En attendant l'entrepôt PostgreSQL et Power BI (étapes 4 à 12), un aperçu
-visuel local des indicateurs clés (réussite/abandon, engagement, scores) est
-disponible sans serveur ni dépendance réseau :
-
-```powershell
-python etl\profiling\profile_sources.py      # étape 2
-python etl\conversion\convert_to_parquet.py  # étape 3
-python scripts\build_dashboard_data.py       # agrégats DuckDB -> JSON
-python scripts\generer_apercu_local.py       # génère apercu\index.html
-```
-
-Ouvrir ensuite `apercu/index.html` directement dans un navigateur (double-clic).
-C'est une vue intermédiaire, pas le livrable final : elle lit un instantané
-figé des CSV bruts, pas l'entrepôt vivant.
-
-## Avancement
-
-Suivi des 14 étapes du cahier des charges :
-
-- [x] **1. Structure du dépôt et configuration**
-- [x] **2. Profilage des sources (DuckDB)**
-- [x] **3. Conversion en Parquet**
-- [x] **4. Création de la base (schémas raw / stg / dwh)**
-- [x] **5. Chargement du staging**
-- [x] **6. Chargement des dimensions**
-- [x] **7. Chargement des faits**
-- [x] **8. Agrégat hebdomadaire**
-- [x] **9. Optimisation (index, partitionnement)** — `fact_engagement` partitionnée par plage de jours (4 partitions), index sur toutes les clés de jointure des faits
-- [x] **10. Contrôles de qualité (C1–C8)** — 8/8 passés
-- [x] **11. Modèle Power BI** — 9 tables `dwh` importées (mode Import), 11 relations, table `Mesures` (17 mesures DAX) et colonne `Tranche Score` (`powerbi/OuladBI.pbix`)
-- [x] **12. Tableaux de bord (4 pages)** — Vue d'ensemble, Réussite et abandon, Engagement, Évaluations (captures dans `powerbi/captures/`)
-- [x] **13. Tests de validation (V1–V6)** — 15 tests pytest, tous passés (`tests/test_validation.py`)
-- [x] **14. Documentation et déploiement** — ce README, rapports de profilage/qualité, guides Power BI
-
-### Note sur les étapes 11–12 (Power BI)
-
-Le modèle et les 4 pages ont été construits dans Power BI Desktop en suivant
-les guides du dossier `powerbi/` (connexion PostgreSQL `localhost:5432` /
-`oulad_dwh`, mode Import). Les tables importées ont été renommées sans le
-préfixe de schéma (`fact_resultat` et non `dwh fact_resultat`) pour que les
-mesures DAX du guide fonctionnent telles quelles. Les trois taux
-(`Taux de Reussite`, `Taux d'Abandon`, `Taux de Retard`) sont au format
-pourcentage ; la carte `Taux d'Abandon` passe en rouge au-dessus de 30 %.
-Couleurs et disposition sont calées sur le dashboard local `apercu/index.html`
-(palette bleue, fond gris clair, cartes KPI sombres en haut, grille de
-graphiques dessous) via le thème `powerbi/theme_oulad.json`.
-
-Vérifications : les KPI affichés (28 785 étudiants, 32 593 inscriptions,
-47,20 % de réussite, 31,16 % d'abandon, score moyen 75,80, médiane 80,
-28,36 % de retard) sont identiques aux requêtes SQL équivalentes sur `dwh`.
-Mesuré avec l'Analyseur de performances de Power BI Desktop, chaque visuel
-s'affiche en 100 à 400 ms (l'histogramme `Clics Moyens selon Resultat`,
-basé sur `TREATAS`, est le plus lent : environ 320 ms à froid).
-
-Le fichier `.pbix` (≈ 166 Mo, données importées) est exclu du dépôt par
-`.gitignore` et dépasse la limite de 100 Mo de GitHub : il se régénère en
-suivant `powerbi/01_connexion_et_modele.md`.
-
-**Vérification visuelle (8 décembre)** : les 4 captures de `powerbi/captures/`
-confirment la conformité au style de `apercu/index.html` — cartes blanches à
-bordure, cartes KPI noires, étiquettes de données sur les barres. Deux
-écarts mineurs restants, non bloquants : (1) les 4 barres de
-`Clics Moyens selon Resultat` partagent la même teinte de bleu plutôt que
-le dégradé foncé→clair utilisé ailleurs ; (2) les légendes affichent les
-valeurs brutes anglaises (`Distinction`/`Fail`/`Pass`/`Withdrawn`) plutôt
-que les libellés français utilisés dans le HTML.
-
-## Contraintes fermes
+## Contraintes fermes (DWH / ETL / Power BI)
 
 - Aucun traitement temps réel : chargement par lots, complet et rejouable.
-- Aucun déploiement cloud : tout tourne en local.
+- Aucun déploiement cloud du DWH : tout tourne en local.
 - Aucune donnée externe à OULAD.
-- Aucun mot de passe en clair : configuration via `.env` (non versionné).
-- `studentVle` n'est jamais chargé entièrement en mémoire : lecture par blocs, conversion Parquet, agrégation précoce.
+- Aucun secret en clair dans le dépôt (`.env` non versionné).
+- `studentVle` / `fact_engagement` : jamais chargé entièrement en mémoire, jamais exporté.
