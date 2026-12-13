@@ -214,7 +214,7 @@ export default function Dashboard() {
                 <XAxis dataKey="module" angle={-35} textAnchor="end" interval={0} height={70} fontSize={12} stroke={isLight ? "#a1a1aa" : "#52525b"} tick={{ fill: isLight ? "#71717a" : "#71717a" }} />
                 <YAxis unit="%" fontSize={12} stroke={isLight ? "#a1a1aa" : "#52525b"} tick={{ fill: isLight ? "#71717a" : "#71717a" }} domain={[0, 100]} />
                 <Tooltip
-                  formatter={(v: number, name: string, props: { payload: { nb: number } }) => [`${v} % (${props.payload.nb} inscrits)`, name]}
+                  formatter={(v, name, props) => [`${v} % (${(props.payload as { nb: number }).nb} inscrits)`, name]}
                   contentStyle={tooltipStyle}
                   labelStyle={labelStyle}
                   itemStyle={itemStyle}

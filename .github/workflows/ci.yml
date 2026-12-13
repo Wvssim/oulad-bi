@@ -71,4 +71,7 @@ jobs:
       - name: dbt parse (vérifie la syntaxe SQL sans connexion DB)
         # dbt parse construit le DAG en mémoire, ne requête pas la base.
         # Le target ci dans profiles.yml utilise des credentials factices.
+        # dbt-oss 2.x marque postgres "expérimental" — variable requise.
         run: dbt parse --profiles-dir profiles --target ci
+        env:
+          DBT_ALLOW_EXPERIMENTAL_ADAPTERS: "true"
