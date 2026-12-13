@@ -16,9 +16,15 @@ from app.db import engine, init_db  # noqa: E402
 from app.main import app  # noqa: E402
 from app.data_loader import charger_donnees  # noqa: E402
 
+# Snapshots CSV absents en CI (backend/data/*.csv non versionnés)
+_DATA_DIR = BACKEND_DIR / "data"
+_DATA_DISPONIBLE = _DATA_DIR.exists() and any(_DATA_DIR.glob("*.csv"))
+
 
 @pytest.fixture(scope="session", autouse=True)
 def _preparer_base():
+    if not _DATA_DISPONIBLE:
+        pytest.skip("snapshots CSV absents — tests ignorés en CI (données non versionnées)")
     init_db()
     charger_donnees()
     yield

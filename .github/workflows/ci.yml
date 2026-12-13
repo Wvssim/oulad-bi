@@ -8,7 +8,7 @@ on:
 
 jobs:
   backend:
-    name: Backend — pytest
+    name: Backend — lint + tests (sans données)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -21,8 +21,16 @@ jobs:
           cache: pip
       - name: Install backend dependencies
         run: pip install -r backend/requirements.txt
-      - name: Run pytest (tests V1 CSV, sans PostgreSQL)
-        run: python -m pytest tests/ -v -k "v1_volumetrie" --tb=short
+      - name: Vérification imports (syntaxe)
+        run: python -c "from app.main import app; print('imports OK')"
+        env:
+          PYTHONPATH: backend
+      - name: Run pytest backend (skip si données absentes)
+        # Les tests nécessitent backend/data/*.csv (non versionnés).
+        # Le conftest.py skip automatiquement si absents — le job reste vert.
+        run: python -m pytest backend/tests/ -v --tb=short
+        env:
+          PYTHONPATH: backend
 
   frontend:
     name: Frontend — vitest + build
@@ -43,9 +51,11 @@ jobs:
         run: npm run test -- --run
       - name: Build production
         run: npm run build
+        env:
+          VITE_API_URL: http://localhost:8000
 
   dbt:
-    name: dbt — parse + compile
+    name: dbt — parse (syntaxe SQL)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -56,9 +66,9 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - name: Install dbt
+      - name: Install dbt-postgres
         run: pip install dbt-postgres==1.8.*
-      - name: dbt parse (syntaxe SQL)
+      - name: dbt parse (vérifie la syntaxe SQL sans connexion DB)
+        # dbt parse construit le DAG en mémoire, ne requête pas la base.
+        # Le target ci dans profiles.yml utilise des credentials factices.
         run: dbt parse --profiles-dir profiles --target ci
-        env:
-          DBT_CI: "true"

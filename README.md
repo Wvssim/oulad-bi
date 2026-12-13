@@ -40,17 +40,35 @@ L'objectif est de **détecter les risques d'abandon avant la semaine 5** afin qu
 
 ## Captures d'écran
 
-| Tableau de bord | Étudiants | Étudiants à risque |
+| Tableau de bord (filtres + tri + Top 3 risque) | Étudiants | Étudiants à risque |
 |---|---|---|
 | ![Tableau de bord](captures/01_tableau_de_bord.jpg) | ![Étudiants](captures/02_etudiants.jpg) | ![À risque](captures/03_a_risque.jpg) |
 
-| Fiche étudiant (raisons SHAP) | Interventions | Analytique Power BI |
+| Fiche étudiant (raisons SHAP) | Interventions | Analytique Power BI (7 pages) |
 |---|---|---|
 | ![Fiche étudiant](captures/04_fiche_etudiant.jpg) | ![Interventions](captures/05_interventions.jpg) | ![Analytique](captures/06_analytique.jpg) |
 
-| Transparence du modèle |
-|---|
-| ![Modèle](captures/07_modele.jpg) |
+| Modèle ML | Contexte | Profil à risque | Conclusion |
+|---|---|---|---|
+| ![Modèle](captures/07_modele.jpg) | ![Contexte](captures/06b_pbi_contexte.jpg) | ![Profil à risque](captures/06c_pbi_profil_risque.jpg) | ![Conclusion](captures/06d_pbi_conclusion.jpg) |
+
+---
+
+## Accès au rapport Power BI
+
+Le rapport Power BI est embarqué dans la page **Analytique** de l'application (`/analytique`) via la variable `VITE_POWERBI_EMBED_URL` (voir `.env.example`). Il expose 7 pages narratives : Contexte → Vue d'ensemble → Réussite et abandon → Engagement → Évaluations → Profil à risque → Conclusion.
+
+### Options d'accès public
+
+| Option | Accès | Risque | Recommandation |
+|---|---|---|---|
+| **Lien `reportEmbed?autoAuth=true`** | Requiert un compte Power BI du même tenant | Visiteurs GitHub voient une page de connexion | ❌ Ne pas mettre dans le README public |
+| **Publier sur le web** (`Fichier → Publier → Publier sur le web`) | Anonyme, sans connexion | Données visibles par tous — acceptable pour OULAD (jeu de données public) | ✅ Si accès public souhaité |
+| **Captures statiques** (situation actuelle) | Toujours visible, aucun compte requis | Aucun | ✅ Solution retenue par défaut |
+
+> **RLS (Row Level Security)** : technique qui filtre les données *par utilisateur authentifié* à l'intérieur d'un rapport — utile pour des données confidentielles multi-utilisateurs, pas pour rendre un rapport public ou privé. Non applicable ici.
+
+**Pour activer l'accès public** : dans Power BI Service, ouvrir le rapport → `Fichier → Intégrer le rapport → Publier sur le web (public)` → copier l'URL iFrame générée → la placer dans `VITE_POWERBI_EMBED_URL`. Cela remplace les captures statiques par le rapport interactif dans l'application.
 
 ---
 
@@ -60,7 +78,7 @@ L'objectif est de **détecter les risques d'abandon avant la semaine 5** afin qu
 flowchart TD
     A["7 CSV OULAD\n(dont studentVle 10,7 M lignes)"] -->|ETL Python| B["Staging PostgreSQL\n(stg)"]
     B -->|SQL + dbt| C["DWH PostgreSQL\n(dwh — modèle Kimball)"]
-    C -->|Import| D["Power BI\n(4 pages, DAX)"]
+    C -->|Import| D["Power BI\n(7 pages, DAX)"]
     C -->|export_dwh_snapshot.py| E["Snapshots CSV\n(hors fact_engagement)"]
     E -->|FastAPI| F["API REST\n(port 8000)"]
     F -->|React + Vite| G["Tableau de bord\n(port 5173)"]
@@ -73,7 +91,7 @@ flowchart TD
 1. **Zone brute** (`data/raw`) — 7 CSV OULAD, non modifiés
 2. **Staging** (`stg`) — données nettoyées, dédoublonnées, typées
 3. **Entrepôt** (`dwh`) — constellation Kimball : 4 dimensions, 3 faits, 1 agrégat
-4. **Restitution** — Power BI (4 pages) + application React/FastAPI
+4. **Restitution** — Power BI (7 pages narratives) + application React/FastAPI
 
 ---
 

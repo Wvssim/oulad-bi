@@ -10,3 +10,13 @@ oulad_dwh:
       password: "{{ env_var('DB_PASSWORD') }}"
       schema: dwh
       threads: 4
+    # Target CI : parse SQL sans connexion réelle (dbt parse ne requête pas la DB)
+    ci:
+      type: postgres
+      host: localhost
+      port: 5432
+      dbname: oulad
+      user: ci
+      password: ci
+      schema: dwh
+      threads: 1
