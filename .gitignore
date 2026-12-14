@@ -55,8 +55,8 @@ Thumbs.db
 livraison_*.zip
 assets_rapport_pfa.zip
 
-# Exports CSV DWH backend (reproductibles via ETL)
-backend/data/*.csv
+# Exports CSV DWH backend (inclus pour déploiement Railway)
+# backend/data/*.csv  <- inclus intentionnellement
 backend/data/*.parquet
 
 # Vidéos demo (trop lourd pour git)
