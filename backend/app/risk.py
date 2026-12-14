@@ -67,73 +67,71 @@ def raisons_par_inscription(
     inscription_row: pd.Series,
     n_top: int = 3,
 ) -> list[str]:
-    """Retourne les n_top principales raisons du score pour une inscription.
+    """Retourne n_top raisons specifiques au profil de l'etudiant.
 
-    Utilise les raisons globales du bundle si disponibles, sinon construit
-    des raisons heuristiques a partir des valeurs de l'inscription.
+    Construit des raisons basees sur les valeurs reelles de l'inscription,
+    sans dependre des importances SHAP globales du bundle (qui sont les memes
+    pour tous les etudiants a haut risque et donc non discriminantes).
     """
-    bundle = _get_modele()
-    if bundle is not None and "top3_raisons_fr" in bundle:
-        raisons = bundle.get("top3_raisons_fr", [])[:n_top]
-        # Personnalise avec les valeurs reelles de l'inscription
-        raisons_personnalisees = []
-        for r in raisons:
-            if "Score moyen" in r:
-                val = inscription_row.get("score_moyen", None)
-                if val is not None and val > 0:
-                    raisons_personnalisees.append(f"Score moyen aux evaluations = {float(val):.1f}/100")
-                else:
-                    raisons_personnalisees.append("Aucun score d'evaluation disponible (semaines 1-4)")
-            elif "clics" in r or "activite" in r:
-                val = inscription_row.get("total_clics_total", None)
-                if val is not None and val > 0:
-                    raisons_personnalisees.append(f"Activite VLE faible : {int(val)} clic(s) en semaines 1-4")
-                else:
-                    raisons_personnalisees.append("Aucune activite VLE detectee en semaines 1-4")
-            elif "Semaines" in r:
-                val = inscription_row.get("nb_semaines_actives", None)
-                if val is not None and val > 0:
-                    raisons_personnalisees.append(f"Semaines actives VLE : {int(val)} sur 4")
-                else:
-                    raisons_personnalisees.append("Aucune semaine active sur la plateforme VLE")
-            elif "credits" in r.lower() or "Credits" in r:
-                val = inscription_row.get("credits_etudies", None)
-                if val is not None:
-                    raisons_personnalisees.append(f"Charge : {int(val)} credits inscrits")
-                else:
-                    raisons_personnalisees.append(r)
-            else:
-                raisons_personnalisees.append(r)
-        return raisons_personnalisees[:n_top]
+    r = inscription_row
 
-    # Heuristique : construire les raisons a partir des valeurs
-    raisons = []
-    score_m = inscription_row.get("score_moyen", None)
-    clics = inscription_row.get("total_clics_total", None)
-    semaines = inscription_row.get("nb_semaines_actives", None)
-    taux_ret = inscription_row.get("taux_retard", None)
-    tentatives = inscription_row.get("nb_tentatives_precedentes", 0)
+    def _nan(v: object) -> bool:
+        try:
+            return v is None or (isinstance(v, float) and np.isnan(v))
+        except TypeError:
+            return False
 
-    if clics is None or (isinstance(clics, float) and clics == 0):
-        raisons.append("Aucune activite VLE detectee en semaines 1-4")
-    elif clics is not None and clics < 50:
-        raisons.append(f"Activite VLE faible ({int(clics)} clics en semaines 1-4)")
+    score = r.get("score_moyen", None)
+    nb_soum = r.get("nb_soumissions", None)
+    total_clics = r.get("total_clics_total", None)
+    nb_sem = r.get("nb_semaines_actives", None)
+    taux_ret = r.get("taux_retard", None)
+    tentatives = r.get("nb_tentatives_precedentes", None)
+    credits = r.get("credits_etudies", None)
 
-    if score_m is None or (isinstance(score_m, float) and score_m == 0):
-        raisons.append("Aucun score d'evaluation disponible")
-    elif score_m is not None and score_m < 50:
-        raisons.append(f"Score moyen bas ({float(score_m):.1f}/100)")
+    score_v = None if _nan(score) else float(score)
+    nb_soum_v = 0 if _nan(nb_soum) else int(nb_soum)
+    clics_v = None if _nan(total_clics) else int(total_clics)
+    sem_v = None if _nan(nb_sem) else int(nb_sem)
+    ret_v = None if _nan(taux_ret) else float(taux_ret)
+    tent_v = 0 if _nan(tentatives) else int(tentatives)
+    cred_v = None if _nan(credits) else int(credits)
 
-    if taux_ret is not None and taux_ret > 0.5:
-        raisons.append(f"Soumissions majoritairement en retard ({float(taux_ret)*100:.0f} %)")
+    raisons: list[str] = []
 
-    if tentatives is not None and tentatives > 0:
-        raisons.append(f"{int(tentatives)} tentative(s) anterieure(s) echouee(s)")
+    # Signal 1 : évaluations
+    if nb_soum_v == 0 or score_v is None:
+        raisons.append("Aucune évaluation soumise en semaines 1-4")
+    elif score_v == 0:
+        raisons.append(f"Score de 0/100 sur {nb_soum_v} évaluation(s) soumise(s)")
+    elif score_v < 40:
+        raisons.append(f"Score moyen de {score_v:.0f}/100 aux évaluations (sem. 1-4)")
+    elif score_v < 60:
+        raisons.append(f"Score de {score_v:.0f}/100 — risque d'échec")
 
-    if semaines is not None and semaines == 0:
-        raisons.append("Aucune semaine active sur la plateforme")
+    # Signal 2 : engagement plateforme
+    if clics_v is None or (sem_v is not None and sem_v == 0):
+        raisons.append("Aucune connexion à la plateforme en 4 semaines")
+    elif sem_v == 1 and clics_v is not None:
+        raisons.append(f"Connexion à la plateforme 1 seule semaine sur 4 ({clics_v} visite(s))")
+    elif clics_v is not None and clics_v < 20:
+        raisons.append(f"Très peu d'activité sur la plateforme : {clics_v} visite(s) en 4 semaines")
+    elif clics_v is not None and clics_v < 60 and sem_v is not None and sem_v <= 2:
+        raisons.append(f"Activité faible sur la plateforme : {clics_v} visite(s) en {sem_v} semaine(s)")
 
-    return (raisons or ["Profil a risque selon les signaux precoces disponibles"])[:n_top]
+    # Signal 3 : retard
+    if len(raisons) < n_top and ret_v is not None and ret_v >= 0.75:
+        raisons.append(f"{int(ret_v * 100)} % des devoirs remis en retard")
+    elif len(raisons) < n_top and ret_v is not None and ret_v >= 0.5:
+        raisons.append(f"Plus de la moitié des devoirs en retard ({int(ret_v * 100)} %)")
+
+    # Signal 4 : tentatives antérieures
+    if len(raisons) < n_top and tent_v >= 2:
+        raisons.append(f"{tent_v} tentative(s) antérieure(s) sur ce module")
+    elif len(raisons) < n_top and tent_v == 1:
+        raisons.append("1 tentative antérieure sur ce module (échec ou abandon)")
+
+    return (raisons or ["Profil à risque selon les signaux précoces disponibles"])[:n_top]
 
 
 def version_modele() -> str:

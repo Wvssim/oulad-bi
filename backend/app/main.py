@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import ALLOWED_ORIGINS
 from app.data_loader import charger_donnees
 from app.db import init_db
-from app.routers import etudiants, health, interventions, kpis, modele, modules, predict
+from app.routers import etudiants, file_action, health, interventions, kpis, modele, modules, predict
 
 
 @asynccontextmanager
@@ -40,3 +40,4 @@ app.include_router(etudiants.router)
 app.include_router(interventions.router)
 app.include_router(predict.router)
 app.include_router(modele.router)
+app.include_router(file_action.router)

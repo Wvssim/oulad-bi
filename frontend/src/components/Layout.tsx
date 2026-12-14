@@ -65,6 +65,17 @@ const LIENS = [
       </svg>
     ),
   },
+  {
+    vers: "/transparence",
+    libelle: "Transparence",
+    icone: (
+      <svg className="nav-icone" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+        <circle cx="8" cy="8" r="6" />
+        <path d="M8 5v1" strokeLinecap="round" />
+        <path d="M8 8v4" strokeLinecap="round" />
+      </svg>
+    ),
+  },
 ];
 
 function LogoIcone() {

@@ -593,3 +593,103 @@ RESUME GLOBAL v5 (2026-12-13)
   LIVRABLE :
     livraison_v5_oulad.zip : 28.5 Mo (337 fichiers, sans .venv/node_modules/data/raw)
 ===========================================================================
+
+===========================================================================
+SECTION v8 — 2026-12-14
+===========================================================================
+
+---------------------------------------------------------------------------
+TACHE 2 — Raisons non discriminantes : mesure empirique top 10 %
+---------------------------------------------------------------------------
+Top 10 % risque : n=3 260 inscriptions, seuil=0.8207
+Distribution des raisons (ancienne logique globale SHAP) :
+  [SCORE]          : 3260 / 3260 (100.0 %) — NON DISCRIMINANT
+  [ZERO_SEMAINES]  : 2848 / 3260 (87.4 %)  — NON DISCRIMINANT
+  [CREDITS]        : valeurs variables par etudiant (60/120/90...) — OK
+=> Remplacement : raisons_par_inscription() recrite sans bundle["top3_raisons_fr"].
+   Desormais : signaux specifiques (nb_soumissions, score reel, sem actives,
+   taux_retard, tentatives) + credits en completude uniquement.
+
+---------------------------------------------------------------------------
+TACHE 4.1 — Inscriptions sans note semaines 1-4
+---------------------------------------------------------------------------
+  Total inscriptions        : 32 593
+  Sans note semaines 1-4    : 11 774  (36.1 %)
+  Avec note semaines 1-4    : 20 819  (63.9 %)
+  Taux abandon AVEC note    : 19.3 %
+  Taux abandon SANS note    : 52.1 %
+  Difference (sans - avec)  : +32.8 pp
+=> Signal fort. Integre via feature aucune_soumission (booleen explicite).
+   Documente dans MODEL_CARD.md.
+
+---------------------------------------------------------------------------
+TACHE 4.2 — Effet CCC sur AUC temporelle (bootstrap IC95)
+---------------------------------------------------------------------------
+  Modele : GB reentrainement sur 2013 (coherent avec protocole temporel)
+  AUC temporel tout 2014        : 0.7950  (n=19 064)
+  AUC temporel sans module CCC  : 0.7972  (n=14 630)
+  diff AUC(avec CCC) - AUC(sans CCC) : -0.0022
+  IC95 bootstrap (n=1000, graine=42)  : [-0.0053, +0.0011]
+  IC inclut zero : OUI
+  Conclusion : effet CCC non etabli — hypothese non confirmee.
+=> MODEL_CARD.md mis a jour : "effet CCC non etabli statistiquement".
+
+---------------------------------------------------------------------------
+TACHE 1 — Tests file-action (5 nouveaux tests pytest)
+---------------------------------------------------------------------------
+Commande : python -m pytest tests/ -v (25 tests total)
+
+tests/test_file_action.py::test_file_action_sans_intervention PASSED
+tests/test_file_action.py::test_file_action_avec_intervention_ouverte PASSED
+tests/test_file_action.py::test_file_action_avec_intervention_fermee PASSED
+tests/test_file_action.py::test_file_action_capacite PASSED
+tests/test_file_action.py::test_file_action_export_csv PASSED
+(+ 20 tests existants PASSED)
+====================== 25 passed, 27 warnings in 55.57s =======================
+
+Vitest frontend (16 tests total) :
+ Test Files  4 passed (4)
+      Tests  16 passed (16)
+  (Transparence.test.tsx x7, Modele.test.tsx x5, AtRisk.test.tsx x2, Interventions.test.tsx x2)
+  Signal 5 Charge/credits retire de raisons_par_inscription() — tests passes.
+
+---------------------------------------------------------------------------
+TACHE 3 — Simulation utilite v2 (precision@top-pct, bootstrap apparie, 2026-12-14)
+---------------------------------------------------------------------------
+Methode : K proportionnel (top 1/2/5/10%), bootstrap apparie par etudiant (n=1000, graine=42),
+heuristique moyenne sur 100 perturbations (ex-aequo), file_action = modele apres exclusion
+des 20% en tete heuristique. Critere etabli : IC exclut 0 ET diff_obs dans IC.
+
+Split aleatoire (GroupShuffleSplit 80/20, n_test=6471, taux_abandon=30.2%) :
+  top 1% (K~65)  | aleat=0.302 heur=0.763 mod=1.000 fa=0.677 | diff=+0.236 IC=[0.146,0.325] etabli=True
+  top 2% (K~129) | aleat=0.302 heur=0.798 mod=0.977 fa=0.659 | diff=+0.178 IC=[0.133,0.259] etabli=True
+  top 5% (K~324) | aleat=0.302 heur=0.785 mod=0.972 fa=0.605 | diff=+0.187 IC=[0.144,0.227] etabli=True
+  top10% (K~647) | aleat=0.302 heur=0.818 mod=0.904 fa=0.498 | diff=+0.086 IC=[0.061,0.111] etabli=True
+
+Split temporel (train 2013 -> test 2014, n_test=19064, taux_abandon=33.8%) :
+  top 1% (K~191)  | aleat=0.338 heur=0.785 mod=0.974 fa=0.712 | diff=+0.189 IC=[0.133,0.248] etabli=True
+  top 2% (K~381)  | aleat=0.338 heur=0.764 mod=0.966 fa=0.674 | diff=+0.202 IC=[0.165,0.241] etabli=True
+  top 5% (K~953)  | aleat=0.338 heur=0.793 mod=0.954 fa=0.569 | diff=+0.161 IC=[0.134,0.184] etabli=True
+  top10% (K~1906) | aleat=0.338 heur=0.840 mod=0.919 fa=0.502 | diff=+0.079 IC=[0.065,0.092] etabli=True
+
+CCC effect test : diff=-0.0022 IC95=[-0.0053,+0.0011] inclut_0=True -> non etabli
+
+Distribution raisons top 10% AVANT (logique SHAP globale) :
+  [SCORE]        : 3260 (100.0%) -- non discriminant
+  [ZERO_SEMAINES]: 2849 ( 87.4%) -- non discriminant
+  [CREDITS]      : 3260 (100.0%) -- valeurs variables
+
+Distribution raisons top 10% APRES (logique specifique par etudiant) :
+  [AUCUNE_EVAL]  : 3203 ( 98.3%)
+  [CREDITS]      : 2876 ( 88.2%)
+  [ZERO_VLE]     : 2848 ( 87.4%)
+  [TENTATIVES]   :  392 ( 12.0%)
+  [VLE_1SEM]     :  181 (  5.6%)
+  [VLE_FAIBLE]   :   98 (  3.0%)
+  [RETARD]       :   51 (  1.6%)
+  [SCORE_BAS]    :   28 (  0.9%)
+  [SCORE_ZERO]   :   23 (  0.7%)
+
+Conclusion : avantage modele etabli (IC95 exclut 0, diff_obs dans IC) sur tous seuils, deux splits.
+Resultats archives dans backend/ml/metrics.json section simulation_utilite.
+===========================================================================

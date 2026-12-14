@@ -58,3 +58,7 @@ assets_rapport_pfa.zip
 # Exports CSV DWH backend (reproductibles via ETL)
 backend/data/*.csv
 backend/data/*.parquet
+
+# Vidéos demo (trop lourd pour git)
+demo/
+scripts/demo_video/

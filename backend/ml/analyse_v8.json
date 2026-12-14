@@ -1,0 +1,208 @@
+{
+  "tache_41_inscriptions_sans_note": {
+    "n_total": 32593,
+    "n_sans_note": 11774,
+    "pct_sans_note": 36.1,
+    "taux_abandon_avec_note": 0.1934,
+    "taux_abandon_sans_note": 0.5206,
+    "diff_pp": 32.7
+  },
+  "tache_42_auc_sans_ccc": {
+    "auc_temporel_tout_2014": 0.795,
+    "n_test_tout_2014": 19064,
+    "auc_temporel_sans_ccc": 0.7972,
+    "n_test_sans_ccc": 14630,
+    "diff_avec_sans_ccc": -0.0022,
+    "conclusion": "CCC dégrade légèrement AUC"
+  },
+  "tache_2_distribution_raisons_top10": {
+    "n_top10pct": 3260,
+    "seuil_top10pct": 0.8207,
+    "distribution": {
+      "[SCORE]": {
+        "n": 3260,
+        "pct": 100.0
+      },
+      "[ZERO_SEMAINES]": {
+        "n": 2848,
+        "pct": 87.4
+      },
+      "Charge : 60 credits inscrits": {
+        "n": 1207,
+        "pct": 37.0
+      },
+      "Charge : 120 credits inscrits": {
+        "n": 1133,
+        "pct": 34.8
+      },
+      "[SEMAINES_ACTIVES]": {
+        "n": 412,
+        "pct": 12.6
+      },
+      "Charge : 90 credits inscrits": {
+        "n": 297,
+        "pct": 9.1
+      },
+      "Charge : 180 credits inscrits": {
+        "n": 222,
+        "pct": 6.8
+      },
+      "Charge : 150 credits inscrits": {
+        "n": 138,
+        "pct": 4.2
+      },
+      "Charge : 240 credits inscrits": {
+        "n": 106,
+        "pct": 3.3
+      },
+      "Charge : 210 credits inscrits": {
+        "n": 62,
+        "pct": 1.9
+      },
+      "Charge : 270 credits inscrits": {
+        "n": 22,
+        "pct": 0.7
+      },
+      "Charge : 300 credits inscrits": {
+        "n": 9,
+        "pct": 0.3
+      },
+      "Charge : 330 credits inscrits": {
+        "n": 8,
+        "pct": 0.2
+      },
+      "Charge : 135 credits inscrits": {
+        "n": 7,
+        "pct": 0.2
+      },
+      "Charge : 75 credits inscrits": {
+        "n": 5,
+        "pct": 0.2
+      },
+      "Charge : 130 credits inscrits": {
+        "n": 3,
+        "pct": 0.1
+      },
+      "Charge : 70 credits inscrits": {
+        "n": 3,
+        "pct": 0.1
+      },
+      "Charge : 160 credits inscrits": {
+        "n": 3,
+        "pct": 0.1
+      },
+      "Charge : 30 credits inscrits": {
+        "n": 2,
+        "pct": 0.1
+      },
+      "Charge : 360 credits inscrits": {
+        "n": 2,
+        "pct": 0.1
+      },
+      "Charge : 220 credits inscrits": {
+        "n": 2,
+        "pct": 0.1
+      },
+      "Charge : 105 credits inscrits": {
+        "n": 2,
+        "pct": 0.1
+      },
+      "Charge : 80 credits inscrits": {
+        "n": 2,
+        "pct": 0.1
+      },
+      "Charge : 280 credits inscrits": {
+        "n": 2,
+        "pct": 0.1
+      },
+      "Charge : 400 credits inscrits": {
+        "n": 2,
+        "pct": 0.1
+      },
+      "Charge : 390 credits inscrits": {
+        "n": 1,
+        "pct": 0.0
+      },
+      "Charge : 165 credits inscrits": {
+        "n": 1,
+        "pct": 0.0
+      },
+      "Charge : 195 credits inscrits": {
+        "n": 1,
+        "pct": 0.0
+      },
+      "Charge : 585 credits inscrits": {
+        "n": 1,
+        "pct": 0.0
+      },
+      "Charge : 175 credits inscrits": {
+        "n": 1,
+        "pct": 0.0
+      },
+      "Charge : 100 credits inscrits": {
+        "n": 1,
+        "pct": 0.0
+      },
+      "Charge : 655 credits inscrits": {
+        "n": 1,
+        "pct": 0.0
+      },
+      "Charge : 85 credits inscrits": {
+        "n": 1,
+        "pct": 0.0
+      },
+      "Charge : 370 credits inscrits": {
+        "n": 1,
+        "pct": 0.0
+      },
+      "Charge : 345 credits inscrits": {
+        "n": 1,
+        "pct": 0.0
+      },
+      "Charge : 255 credits inscrits": {
+        "n": 1,
+        "pct": 0.0
+      },
+      "Charge : 170 credits inscrits": {
+        "n": 1,
+        "pct": 0.0
+      },
+      "Charge : 145 credits inscrits": {
+        "n": 1,
+        "pct": 0.0
+      },
+      "Charge : 315 credits inscrits": {
+        "n": 1,
+        "pct": 0.0
+      },
+      "Charge : 540 credits inscrits": {
+        "n": 1,
+        "pct": 0.0
+      },
+      "Charge : 200 credits inscrits": {
+        "n": 1,
+        "pct": 0.0
+      },
+      "Charge : 205 credits inscrits": {
+        "n": 1,
+        "pct": 0.0
+      },
+      "Charge : 50 credits inscrits": {
+        "n": 1,
+        "pct": 0.0
+      },
+      "Charge : 480 credits inscrits": {
+        "n": 1,
+        "pct": 0.0
+      },
+      "Charge : 140 credits inscrits": {
+        "n": 1,
+        "pct": 0.0
+      },
+      "Charge : 45 credits inscrits": {
+        "n": 1,
+        "pct": 0.0
+      }
+    }
+  }
+}

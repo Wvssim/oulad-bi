@@ -101,4 +101,11 @@ export const api = {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   metriquesModele: () => requete<any>("/modele/metriques"),
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  fileAction: (seuil: number, capacite: number) =>
+    requete<any>(`/file-action${versParametres({ seuil, capacite })}`),
+
+  fileActionCsvUrl: (seuil: number, capacite: number) =>
+    `${API_URL}/file-action/export.csv${versParametres({ seuil, capacite })}`,
 };

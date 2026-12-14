@@ -22,12 +22,23 @@ export function BadgeResultat({ resultat }: { resultat: string }) {
 
 const LIBELLE_STATUT: Record<string, string> = {
   ouverte: "Ouverte",
+  Ouverte: "Ouverte",
   en_cours: "En cours",
+  in_progress: "En cours",
   cloturee: "Clôturée",
+  closed: "Clôturée",
+  cloturée: "Clôturée",
+};
+
+const CLASSE_STATUT: Record<string, string> = {
+  ouverte: "ouverte", Ouverte: "ouverte",
+  en_cours: "en_cours", in_progress: "en_cours",
+  cloturee: "cloturee", closed: "cloturee", cloturée: "cloturee",
 };
 
 export function BadgeStatut({ statut }: { statut: string }) {
-  return <span className={`badge badge-${statut}`}>{LIBELLE_STATUT[statut] ?? statut}</span>;
+  const cls = CLASSE_STATUT[statut] ?? statut;
+  return <span className={`badge badge-${cls}`}>{LIBELLE_STATUT[statut] ?? statut}</span>;
 }
 
 function couleurRisque(score: number): string {

@@ -234,27 +234,28 @@
   "metriques_utilite_top_k": {
     "modele": "gradient_boosting",
     "split": "aleatoire",
+    "note": "Recalculé depuis le modèle déployé (bundle/model.joblib) sur le split GroupShuffleSplit 80/20 reconstruit (graine=42, pipeline actuel). Référence originale (entraînement initial, pipeline v1) : top_10_pct.precision=0.9057.",
     "lift_data": {
       "top_5_pct": {
         "k_pct": 5.0,
-        "n_inscrits": 323,
-        "precision": 0.9598,
-        "rappel": 0.1597,
-        "lift": 3.1997
+        "n_inscrits": 324,
+        "precision": 0.966,
+        "rappel": 0.1601,
+        "lift": 3.1976
       },
       "top_10_pct": {
         "k_pct": 10.0,
         "n_inscrits": 647,
-        "precision": 0.9057,
-        "rappel": 0.3019,
-        "lift": 3.0195
+        "precision": 0.9134,
+        "rappel": 0.3023,
+        "lift": 3.0235
       },
       "top_20_pct": {
         "k_pct": 20.0,
         "n_inscrits": 1294,
-        "precision": 0.772,
-        "rappel": 0.5147,
-        "lift": 2.5738
+        "precision": 0.7782,
+        "rappel": 0.5151,
+        "lift": 2.5758
       }
     }
   },
@@ -949,6 +950,444 @@
           0.0873
         ],
         "diff_inclut_zero": false
+      }
+    }
+  },
+  "simulation_utilite": {
+    "description": "precision_at_pct = proportion de vrais abandons parmi le top pct% de la cohorte. K proportionnel permet la comparabilité entre jeu complet et rééchantillons bootstrap. Bootstrap apparié par étudiant (n=1000, graine=42), IC percentile. Heuristique : précision moyennée sur 100 perturbations (neutralise les ex-æquo). file_action : modèle appliqué après exclusion des 20% en tête selon l'heuristique. Critère établi : IC exclut 0 ET diff_obs appartient à l'IC. bootstrap_degenere=True si diff_obs hors de l'IC (bootstrap non fiable pour ce K).",
+    "top_pcts": [
+      0.01,
+      0.02,
+      0.05,
+      0.1
+    ],
+    "n_bootstrap": 1000,
+    "n_jitter_heuristique": 100,
+    "graine": 42,
+    "strategies": [
+      "aleatoire",
+      "heuristique",
+      "modele",
+      "file_action"
+    ],
+    "file_action_definition": "Modèle appliqué à la cohorte après exclusion des 20 % en tête selon l'heuristique (simule un scénario où ces étudiants sont déjà pris en charge).",
+    "aleatoire": {
+      "top_1pct": {
+        "pct": 0.01,
+        "k_obs": 65,
+        "n_inscrits_test": 6471,
+        "taux_abandon_base": 0.3021,
+        "n_bootstrap_valides": 1000,
+        "precision_obs": {
+          "aleatoire": 0.3021,
+          "heuristique": 0.7635,
+          "modele": 1.0,
+          "file_action": 0.7077
+        },
+        "lift_obs": {
+          "heuristique": 2.5273,
+          "modele": 3.31,
+          "file_action": 2.3424
+        },
+        "bootstrap_modele": {
+          "mean": 0.9991,
+          "ic95_lower": 0.9756,
+          "ic95_upper": 1.0
+        },
+        "bootstrap_heuristique": {
+          "mean": 0.7589,
+          "ic95_lower": 0.675,
+          "ic95_upper": 0.8537
+        },
+        "bootstrap_file_action": {
+          "mean": 0.7069,
+          "ic95_lower": 0.6188,
+          "ic95_upper": 0.7805
+        },
+        "diff_modele_vs_heuristique": {
+          "diff_obs": 0.2365,
+          "ic95_lower": 0.1463,
+          "ic95_upper": 0.325,
+          "ic95_inclut_zero": false,
+          "diff_obs_dans_ic": true,
+          "bootstrap_degenere": false,
+          "etabli": true
+        }
+      },
+      "top_2pct": {
+        "pct": 0.02,
+        "k_obs": 129,
+        "n_inscrits_test": 6471,
+        "taux_abandon_base": 0.3021,
+        "n_bootstrap_valides": 1000,
+        "precision_obs": {
+          "aleatoire": 0.3021,
+          "heuristique": 0.7984,
+          "modele": 0.9845,
+          "file_action": 0.6667
+        },
+        "lift_obs": {
+          "heuristique": 2.6428,
+          "modele": 3.2587,
+          "file_action": 2.2066
+        },
+        "bootstrap_modele": {
+          "mean": 0.9843,
+          "ic95_lower": 0.9753,
+          "ic95_upper": 1.0
+        },
+        "bootstrap_heuristique": {
+          "mean": 0.7889,
+          "ic95_lower": 0.7228,
+          "ic95_upper": 0.8415
+        },
+        "bootstrap_file_action": {
+          "mean": 0.6624,
+          "ic95_lower": 0.5976,
+          "ic95_upper": 0.7284
+        },
+        "diff_modele_vs_heuristique": {
+          "diff_obs": 0.186,
+          "ic95_lower": 0.1358,
+          "ic95_upper": 0.2683,
+          "ic95_inclut_zero": false,
+          "diff_obs_dans_ic": true,
+          "bootstrap_degenere": false,
+          "etabli": true
+        }
+      },
+      "top_5pct": {
+        "pct": 0.05,
+        "k_obs": 324,
+        "n_inscrits_test": 6471,
+        "taux_abandon_base": 0.3021,
+        "n_bootstrap_valides": 1000,
+        "precision_obs": {
+          "aleatoire": 0.3021,
+          "heuristique": 0.7853,
+          "modele": 0.966,
+          "file_action": 0.5895
+        },
+        "lift_obs": {
+          "heuristique": 2.5995,
+          "modele": 3.1976,
+          "file_action": 1.9513
+        },
+        "bootstrap_modele": {
+          "mean": 0.9634,
+          "ic95_lower": 0.9417,
+          "ic95_upper": 0.9806
+        },
+        "bootstrap_heuristique": {
+          "mean": 0.7846,
+          "ic95_lower": 0.7438,
+          "ic95_upper": 0.8244
+        },
+        "bootstrap_file_action": {
+          "mean": 0.5904,
+          "ic95_lower": 0.549,
+          "ic95_upper": 0.6342
+        },
+        "diff_modele_vs_heuristique": {
+          "diff_obs": 0.1807,
+          "ic95_lower": 0.1366,
+          "ic95_upper": 0.2206,
+          "ic95_inclut_zero": false,
+          "diff_obs_dans_ic": true,
+          "bootstrap_degenere": false,
+          "etabli": true
+        }
+      },
+      "top_10pct": {
+        "pct": 0.1,
+        "k_obs": 647,
+        "n_inscrits_test": 6471,
+        "taux_abandon_base": 0.3021,
+        "n_bootstrap_valides": 1000,
+        "precision_obs": {
+          "aleatoire": 0.3021,
+          "heuristique": 0.8179,
+          "modele": 0.9134,
+          "file_action": 0.507
+        },
+        "lift_obs": {
+          "heuristique": 2.7072,
+          "modele": 3.0235,
+          "file_action": 1.678
+        },
+        "bootstrap_modele": {
+          "mean": 0.9123,
+          "ic95_lower": 0.8924,
+          "ic95_upper": 0.9319
+        },
+        "bootstrap_heuristique": {
+          "mean": 0.8166,
+          "ic95_lower": 0.7917,
+          "ic95_upper": 0.8411
+        },
+        "bootstrap_file_action": {
+          "mean": 0.5065,
+          "ic95_lower": 0.4754,
+          "ic95_upper": 0.5366
+        },
+        "diff_modele_vs_heuristique": {
+          "diff_obs": 0.0956,
+          "ic95_lower": 0.0709,
+          "ic95_upper": 0.1192,
+          "ic95_inclut_zero": false,
+          "diff_obs_dans_ic": true,
+          "bootstrap_degenere": false,
+          "etabli": true
+        }
+      }
+    },
+    "temporel": {
+      "top_1pct": {
+        "pct": 0.01,
+        "k_obs": 191,
+        "n_inscrits_test": 19064,
+        "taux_abandon_base": 0.3378,
+        "n_bootstrap_valides": 1000,
+        "precision_obs": {
+          "aleatoire": 0.3378,
+          "heuristique": 0.7846,
+          "modele": 0.9738,
+          "file_action": 0.712
+        },
+        "lift_obs": {
+          "heuristique": 2.3228,
+          "modele": 2.8832,
+          "file_action": 2.1081
+        },
+        "bootstrap_modele": {
+          "mean": 0.9755,
+          "ic95_lower": 0.9587,
+          "ic95_upper": 0.9917
+        },
+        "bootstrap_heuristique": {
+          "mean": 0.7841,
+          "ic95_lower": 0.7333,
+          "ic95_upper": 0.8334
+        },
+        "bootstrap_file_action": {
+          "mean": 0.717,
+          "ic95_lower": 0.6667,
+          "ic95_upper": 0.7667
+        },
+        "diff_modele_vs_heuristique": {
+          "diff_obs": 0.1893,
+          "ic95_lower": 0.1333,
+          "ic95_upper": 0.2479,
+          "ic95_inclut_zero": false,
+          "diff_obs_dans_ic": true,
+          "bootstrap_degenere": false,
+          "etabli": true
+        }
+      },
+      "top_2pct": {
+        "pct": 0.02,
+        "k_obs": 381,
+        "n_inscrits_test": 19064,
+        "taux_abandon_base": 0.3378,
+        "n_bootstrap_valides": 1000,
+        "precision_obs": {
+          "aleatoire": 0.3378,
+          "heuristique": 0.7638,
+          "modele": 0.9659,
+          "file_action": 0.6745
+        },
+        "lift_obs": {
+          "heuristique": 2.2613,
+          "modele": 2.8597,
+          "file_action": 1.9971
+        },
+        "bootstrap_modele": {
+          "mean": 0.9677,
+          "ic95_lower": 0.9502,
+          "ic95_upper": 0.9833
+        },
+        "bootstrap_heuristique": {
+          "mean": 0.7656,
+          "ic95_lower": 0.7303,
+          "ic95_upper": 0.7976
+        },
+        "bootstrap_file_action": {
+          "mean": 0.6788,
+          "ic95_lower": 0.639,
+          "ic95_upper": 0.7167
+        },
+        "diff_modele_vs_heuristique": {
+          "diff_obs": 0.2021,
+          "ic95_lower": 0.1653,
+          "ic95_upper": 0.2407,
+          "ic95_inclut_zero": false,
+          "diff_obs_dans_ic": true,
+          "bootstrap_degenere": false,
+          "etabli": true
+        }
+      },
+      "top_5pct": {
+        "pct": 0.05,
+        "k_obs": 953,
+        "n_inscrits_test": 19064,
+        "taux_abandon_base": 0.3378,
+        "n_bootstrap_valides": 1000,
+        "precision_obs": {
+          "aleatoire": 0.3378,
+          "heuristique": 0.7928,
+          "modele": 0.9538,
+          "file_action": 0.5687
+        },
+        "lift_obs": {
+          "heuristique": 2.3473,
+          "modele": 2.824,
+          "file_action": 1.6838
+        },
+        "bootstrap_modele": {
+          "mean": 0.9531,
+          "ic95_lower": 0.9421,
+          "ic95_upper": 0.9635
+        },
+        "bootstrap_heuristique": {
+          "mean": 0.793,
+          "ic95_lower": 0.7704,
+          "ic95_upper": 0.8165
+        },
+        "bootstrap_file_action": {
+          "mean": 0.5698,
+          "ic95_lower": 0.5465,
+          "ic95_upper": 0.5944
+        },
+        "diff_modele_vs_heuristique": {
+          "diff_obs": 0.161,
+          "ic95_lower": 0.1343,
+          "ic95_upper": 0.1836,
+          "ic95_inclut_zero": false,
+          "diff_obs_dans_ic": true,
+          "bootstrap_degenere": false,
+          "etabli": true
+        }
+      },
+      "top_10pct": {
+        "pct": 0.1,
+        "k_obs": 1906,
+        "n_inscrits_test": 19064,
+        "taux_abandon_base": 0.3378,
+        "n_bootstrap_valides": 1000,
+        "precision_obs": {
+          "aleatoire": 0.3378,
+          "heuristique": 0.8395,
+          "modele": 0.9187,
+          "file_action": 0.5016
+        },
+        "lift_obs": {
+          "heuristique": 2.4854,
+          "modele": 2.7199,
+          "file_action": 1.485
+        },
+        "bootstrap_modele": {
+          "mean": 0.918,
+          "ic95_lower": 0.908,
+          "ic95_upper": 0.9282
+        },
+        "bootstrap_heuristique": {
+          "mean": 0.8393,
+          "ic95_lower": 0.8247,
+          "ic95_upper": 0.8543
+        },
+        "bootstrap_file_action": {
+          "mean": 0.5007,
+          "ic95_lower": 0.4842,
+          "ic95_upper": 0.5183
+        },
+        "diff_modele_vs_heuristique": {
+          "diff_obs": 0.0792,
+          "ic95_lower": 0.065,
+          "ic95_upper": 0.0923,
+          "ic95_inclut_zero": false,
+          "diff_obs_dans_ic": true,
+          "bootstrap_degenere": false,
+          "etabli": true
+        }
+      }
+    }
+  },
+  "tache_42_ccc": {
+    "auc_temporel_tout_2014": 0.795,
+    "n_test_tout_2014": 19064,
+    "auc_temporel_sans_ccc": 0.7972,
+    "n_test_sans_ccc": 14630,
+    "diff_auc_obs": -0.0022,
+    "ic95_diff": [
+      -0.0053,
+      0.0011
+    ],
+    "ic95_inclut_zero": true,
+    "diff_obs_dans_ic": true,
+    "n_bootstrap_valides": 1000,
+    "conclusion": "Effet CCC non établi (IC95 inclut 0)."
+  },
+  "tache_41_inscriptions_sans_note": {
+    "n_total": 32593,
+    "n_sans_note": 11774,
+    "pct_sans_note": 36.1,
+    "taux_abandon_avec_note": 0.193,
+    "taux_abandon_sans_note": 0.521,
+    "diff_pp": 32.8,
+    "note": "Absence de note en sem. 1-4 est un signal fort (+32.8 pp d'abandon). Integre via la feature aucune_soumission (booleen explicite, non impute)."
+  },
+  "distribution_raisons": {
+    "source": "top 10% risque sur 32 593 inscriptions, seuil=0.8207",
+    "n_top10pct": 3260,
+    "avant_logique_shap_globale": {
+      "[SCORE]": {
+        "n": 3260,
+        "pct": 100.0,
+        "note": "non discriminant"
+      },
+      "[ZERO_SEMAINES]": {
+        "n": 2849,
+        "pct": 87.4,
+        "note": "non discriminant"
+      },
+      "[CREDITS]": {
+        "n": 3260,
+        "pct": 100.0,
+        "note": "retiré — non spécifique au risque"
+      }
+    },
+    "apres_logique_specifique": {
+      "[AUCUNE_EVAL]": {
+        "n": 3203,
+        "pct": 98.3
+      },
+      "[ZERO_VLE]": {
+        "n": 2848,
+        "pct": 87.4
+      },
+      "[TENTATIVES]": {
+        "n": 392,
+        "pct": 12.0
+      },
+      "[VLE_1SEM]": {
+        "n": 181,
+        "pct": 5.6
+      },
+      "[VLE_FAIBLE]": {
+        "n": 98,
+        "pct": 3.0
+      },
+      "[RETARD]": {
+        "n": 51,
+        "pct": 1.6
+      },
+      "[SCORE_BAS]": {
+        "n": 28,
+        "pct": 0.9
+      },
+      "[SCORE_ZERO]": {
+        "n": 23,
+        "pct": 0.7
       }
     }
   }

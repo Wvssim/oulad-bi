@@ -95,7 +95,7 @@ export default function StudentDetail() {
         </div>
 
         <div className="carte">
-          <h3>Engagement hebdomadaire (clics VLE)</h3>
+          <h3>Activité hebdomadaire sur la plateforme</h3>
           {e.engagement.length === 0 && <Vide message="Aucune activité enregistrée." />}
           {e.engagement.length > 0 && (
             <ResponsiveContainer width="100%" height={260}>
@@ -104,7 +104,7 @@ export default function StudentDetail() {
                 <XAxis dataKey="semaine" fontSize={12} label={{ value: "Semaine", position: "insideBottom", offset: -2 }} />
                 <YAxis fontSize={12} />
                 <Tooltip />
-                <Line type="monotone" dataKey="total_clics" name="Clics" stroke="#2f6fed" strokeWidth={2} dot={false} />
+                <Line type="monotone" dataKey="total_clics" name="Connexions" stroke="#2f6fed" strokeWidth={2} dot={false} />
               </LineChart>
             </ResponsiveContainer>
           )}

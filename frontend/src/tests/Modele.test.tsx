@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, fireEvent } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import Modele from '../pages/Modele'
@@ -6,7 +6,8 @@ import { api } from '../api/client'
 
 vi.mock('../api/client', () => ({
   api: {
-    metriquesModele: vi.fn(),
+    fileAction: vi.fn(),
+    fileActionCsvUrl: vi.fn(() => 'http://localhost:8000/file-action/export.csv?seuil=0.7&capacite=50'),
   },
   ApiError: class extends Error {
     public status: number
@@ -17,54 +18,87 @@ vi.mock('../api/client', () => ({
   },
 }))
 
-const METRIQUES_EXEMPLE = {
-  disponible: true,
-  version: 'v2',
-  date_entrainement: '2026-12-12',
-  modele_retenu: 'Gradient Boosting',
-  fenetre_features: 'Semaines 1-4',
-  cible: 'abandon',
-  n_inscriptions_total: 32593,
-  audit_fuite: 'Aucune fuite temporelle détectée.',
-  split_aleatoire: {
-    resultats: {
-      gb: { modele: 'Gradient Boosting', auc: 0.8254, f1: 0.6269, precision: 0.6500, rappel: 0.6050, brier: 0.1392 },
-    },
+const FILE_ACTION_EXEMPLE = {
+  seuil: 0.7,
+  capacite: 50,
+  kpis: {
+    n_a_risque: 5,
+    n_sans_suivi: 3,
+    n_avec_suivi: 2,
+    couverture_pct: 40.0,
   },
-  split_temporel: {
-    description: 'Entraîné sur 2013, testé sur 2014',
-    n_train_2013: 13529,
-    n_test_2014: 19064,
-    modules_seulement_2014: ['CCC'],
-    resultats: {
-      gb: { modele: 'Gradient Boosting', auc: 0.7914, f1: 0.6421, brier: 0.1611 },
+  priorites: [
+    {
+      id_etudiant: 11391,
+      id_module_presentation: 1,
+      code_module: 'BBB',
+      code_presentation: '2013J',
+      risk_score: 0.92,
+      raisons: ['Aucune evaluation soumise en semaines 1-4', 'Aucune connexion VLE en 4 semaines'],
+      suivi_actif: false,
     },
-  },
-  fenetres_alerte: [
-    { semaine_max: 4, gradient_boosting: { auc: 0.8254 }, logreg: { auc: 0.8006 }, random_forest: { auc: 0.8136 } },
+    {
+      id_etudiant: 22222,
+      id_module_presentation: 2,
+      code_module: 'CCC',
+      code_presentation: '2014B',
+      risk_score: 0.81,
+      raisons: ['Score de 0/100 sur 1 evaluation(s) soumise(s)', '1 tentative anterieure sur ce module (echec ou abandon)'],
+      suivi_actif: false,
+    },
   ],
-  equite: { ecarts_auc_max: { age_band: 0.0837 } },
-  explicabilite: {
-    top3_raisons_francais: ['Score moyen faible', 'Peu de crédits inscrits', 'Peu de semaines actives'],
-    methode: 'SHAP',
-  },
+  deja_suivis: [
+    {
+      id_etudiant: 33333,
+      id_module_presentation: 3,
+      code_module: 'FFF',
+      code_presentation: '2014J',
+      risk_score: 0.75,
+      raisons: ['Score moyen de 32/100 aux evaluations (sem. 1-4)'],
+      suivi_actif: true,
+    },
+  ],
 }
 
-describe('Modele', () => {
+describe('Modele (Priorités d\'intervention)', () => {
   beforeEach(() => {
-    vi.mocked(api.metriquesModele).mockResolvedValue(METRIQUES_EXEMPLE)
+    vi.mocked(api.fileAction).mockResolvedValue(FILE_ACTION_EXEMPLE)
   })
 
-  it('affiche l\'avertissement éthique dès le rendu', () => {
+  it('affiche le titre de la page', () => {
     render(<Modele />, { wrapper: MemoryRouter })
-    expect(screen.getByText(/outil d'aide à la décision/i)).toBeInTheDocument()
+    expect(screen.getByText(/priorités d'intervention/i)).toBeInTheDocument()
   })
 
-  it('affiche l\'AUC Gradient Boosting quand les métriques sont disponibles', async () => {
+  it('affiche les KPIs après chargement', async () => {
     render(<Modele />, { wrapper: MemoryRouter })
     await waitFor(() => {
-      const cells = screen.getAllByText('0.8254')
-      expect(cells.length).toBeGreaterThanOrEqual(1)
+      expect(screen.getByText('3')).toBeInTheDocument()   // n_sans_suivi
+      expect(screen.getByText('40 %')).toBeInTheDocument() // couverture_pct
+    })
+  })
+
+  it('affiche les raisons spécifiques de chaque étudiant', async () => {
+    render(<Modele />, { wrapper: MemoryRouter })
+    await waitFor(() => {
+      expect(screen.getByText(/aucune evaluation soumise/i)).toBeInTheDocument()
+      expect(screen.getByText(/aucune connexion vle/i)).toBeInTheDocument()
+    })
+  })
+
+  it('affiche la section deja_suivis', async () => {
+    render(<Modele />, { wrapper: MemoryRouter })
+    await waitFor(() => {
+      expect(screen.getByText(/suivi actif/i)).toBeInTheDocument()
+    })
+  })
+
+  it('le bouton de seuil modifié appelle api.fileAction avec le nouveau seuil', async () => {
+    render(<Modele />, { wrapper: MemoryRouter })
+    const bouton50 = screen.getByText(/modéré.*50/i)
+    fireEvent.click(bouton50)
+    await waitFor(() => {
+      expect(vi.mocked(api.fileAction)).toHaveBeenCalledWith(0.5, expect.any(Number))
     })
   })
 })

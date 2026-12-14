@@ -7,6 +7,7 @@ import StudentDetail from "./pages/StudentDetail";
 import Interventions from "./pages/Interventions";
 import Analytics from "./pages/Analytics";
 import Modele from "./pages/Modele";
+import Transparence from "./pages/Transparence";
 
 export default function App() {
   return (
@@ -19,6 +20,7 @@ export default function App() {
         <Route path="/interventions" element={<Interventions />} />
         <Route path="/analytique" element={<Analytics />} />
         <Route path="/modele" element={<Modele />} />
+        <Route path="/transparence" element={<Transparence />} />
       </Route>
     </Routes>
   );

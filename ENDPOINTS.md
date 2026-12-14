@@ -4,6 +4,60 @@ Base URL : `http://localhost:8000`
 
 ---
 
+## File d'action hebdomadaire
+
+### `GET /file-action`
+
+Retourne la liste des étudiants à risque sans intervention active, triés par score décroissant, limités à la capacité de suivi. Croise les scores ML avec la base d'interventions SQLite.
+
+**Paramètres query :**
+
+| Paramètre | Type | Défaut | Description |
+|-----------|------|--------|-------------|
+| `seuil` | float | 0.7 | Score de risque minimum (0.0 – 1.0) |
+| `capacite` | int | 50 | Nombre max d'étudiants dans les priorités (1 – 500) |
+
+**Réponse 200 :**
+```json
+{
+  "seuil": 0.7,
+  "capacite": 50,
+  "kpis": {
+    "n_a_risque": 142,
+    "n_sans_suivi": 98,
+    "n_avec_suivi": 44,
+    "couverture_pct": 31.0
+  },
+  "priorites": [
+    {
+      "id_etudiant": 11391,
+      "id_module_presentation": 1,
+      "code_module": "BBB",
+      "code_presentation": "2013J",
+      "risk_score": 0.9312,
+      "raisons": [
+        "Aucune evaluation soumise en semaines 1-4",
+        "Aucune connexion VLE en 4 semaines"
+      ],
+      "suivi_actif": false
+    }
+  ],
+  "deja_suivis": [ ... ]
+}
+```
+
+---
+
+### `GET /file-action/export.csv`
+
+Exporte les priorités (étudiants sans suivi actif) au format CSV.
+
+**Paramètres query :** idem `/file-action`
+
+**Réponse 200 :** `text/csv`, en-têtes : `id_etudiant`, `id_module_presentation`, `code_module`, `code_presentation`, `risk_score`, `raison_1`, `raison_2`, `raison_3`.
+
+---
+
 ## Étudiants
 
 ### `GET /etudiants`

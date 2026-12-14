@@ -1,238 +1,242 @@
-import { Chargement, Erreur } from "../components/Etat";
-import { useApi } from "../hooks/useApi";
+import { useState } from "react";
+import { Link } from "react-router-dom";
 import { api } from "../api/client";
+import { Chargement, Erreur } from "../components/Etat";
+import { PastilleRisque } from "../components/Badges";
+import { useApi } from "../hooks/useApi";
+import InterventionModal from "../components/InterventionModal";
 
-function Metrique({ label, valeur }: { label: string; valeur: string | number }) {
-  return (
-    <div className="metrique-carte">
-      <div className="valeur">{valeur}</div>
-      <div className="label">{label}</div>
-    </div>
-  );
-}
+const SEUILS = [
+  { label: "Élevé  ≥ 70 %", valeur: 0.7 },
+  { label: "Modéré ≥ 50 %", valeur: 0.5 },
+  { label: "Tous   ≥ 30 %", valeur: 0.3 },
+];
+
+const CAPACITES = [25, 50, 100, 200];
 
 export default function Modele() {
-  const req = useApi(() => api.metriquesModele(), []);
+  const [seuil, setSeuil] = useState(0.7);
+  const [capacite, setCapacite] = useState(50);
+  const [modal, setModal] = useState<{ idEtudiant: number; idModule: number | null } | null>(null);
+
+  const req = useApi(
+    () => api.fileAction(seuil, capacite),
+    [seuil, capacite]
+  );
+
+  const kpis = req.donnees?.kpis ?? { n_a_risque: 0, n_sans_suivi: 0, n_avec_suivi: 0, couverture_pct: 0 };
+  const priorites: any[] = req.donnees?.priorites ?? [];
+  const dejaSuivis: any[] = req.donnees?.deja_suivis ?? [];
 
   return (
     <div>
-      <h2>Transparence du modèle</h2>
+      <h2>Priorités d'intervention</h2>
+      <p className="sous-titre">
+        Étudiants détectés à risque — sans accompagnement actif en cours.
+      </p>
 
-      <div className="boite-avertissement">
-        ⚠ <strong>Avertissement :</strong> Ce modèle est un <em>outil d'aide à la décision</em>,
-        jamais un instrument de sanction. Les scores sont des <strong>indices de risque, non calibrés</strong> :
-        ils servent à prioriser, pas à estimer une probabilité. Toute
-        décision d'intervention doit reposer sur une appréciation humaine globale de la situation de
-        l'étudiant.
+      {/* Contrôles */}
+      <div style={{ display: "flex", gap: 20, marginBottom: 20, flexWrap: "wrap", alignItems: "center" }}>
+        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+          <span style={{ fontSize: 13, color: "var(--texte-att)" }}>Seuil de risque :</span>
+          {SEUILS.map((s) => (
+            <button
+              key={s.valeur}
+              onClick={() => setSeuil(s.valeur)}
+              style={{
+                padding: "5px 12px",
+                borderRadius: 6,
+                fontSize: 12,
+                cursor: "pointer",
+                border: `1px solid ${seuil === s.valeur ? "var(--texte)" : "var(--bordure)"}`,
+                background: seuil === s.valeur ? "var(--surface-2)" : "transparent",
+                color: seuil === s.valeur ? "var(--texte)" : "var(--texte-att)",
+                fontWeight: seuil === s.valeur ? 600 : 400,
+              }}
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
+        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+          <span style={{ fontSize: 13, color: "var(--texte-att)" }}>Capacité / semaine :</span>
+          {CAPACITES.map((c) => (
+            <button
+              key={c}
+              onClick={() => setCapacite(c)}
+              style={{
+                padding: "5px 10px",
+                borderRadius: 6,
+                fontSize: 12,
+                cursor: "pointer",
+                border: `1px solid ${capacite === c ? "var(--texte)" : "var(--bordure)"}`,
+                background: capacite === c ? "var(--surface-2)" : "transparent",
+                color: capacite === c ? "var(--texte)" : "var(--texte-att)",
+                fontWeight: capacite === c ? 600 : 400,
+              }}
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+        <a
+          href={api.fileActionCsvUrl(seuil, capacite)}
+          download="file_action.csv"
+          style={{
+            fontSize: 12,
+            padding: "5px 12px",
+            borderRadius: 6,
+            border: "1px solid var(--bordure)",
+            color: "var(--texte-att)",
+            textDecoration: "none",
+            marginLeft: "auto",
+          }}
+        >
+          Exporter CSV
+        </a>
       </div>
 
       {req.chargement && <Chargement />}
       {req.erreur && <Erreur message={req.erreur} />}
 
-      {req.donnees && !req.donnees.disponible && (
-        <Erreur message={req.donnees.message ?? "Métriques indisponibles."} />
+      {!req.chargement && !req.erreur && (
+        <>
+          {/* KPIs */}
+          <div style={{ display: "flex", gap: 12, marginBottom: 24, flexWrap: "wrap" }}>
+            <div className="carte-kpi">
+              <div className="kpi-en-tete">
+                <div className="libelle">Sans suivi</div>
+                <div className="kpi-dot" style={{ color: "var(--rouge)", background: "rgba(239,68,68,0.10)" }}>à traiter</div>
+              </div>
+              <div className="valeur" style={{ color: "var(--rouge)" }}>{kpis.n_sans_suivi}</div>
+              <div className="kpi-sous">aucune intervention ouverte</div>
+            </div>
+            <div className="carte-kpi">
+              <div className="kpi-en-tete">
+                <div className="libelle">Suivi en cours</div>
+                <div className="kpi-dot" style={{ color: "var(--vert)", background: "rgba(34,197,94,0.10)" }}>pris en charge</div>
+              </div>
+              <div className="valeur" style={{ color: "var(--vert)" }}>{kpis.n_avec_suivi}</div>
+              <div className="kpi-sous">intervention active</div>
+            </div>
+            <div className="carte-kpi">
+              <div className="kpi-en-tete">
+                <div className="libelle">Couverture</div>
+                <div className="kpi-dot">taux</div>
+              </div>
+              <div className="valeur">{kpis.couverture_pct} %</div>
+              <div className="kpi-sous">des cas à risque traités</div>
+            </div>
+            <div className="carte-kpi">
+              <div className="kpi-en-tete">
+                <div className="libelle">À contacter</div>
+                <div className="kpi-dot">limite {capacite}</div>
+              </div>
+              <div className="valeur">{priorites.length}</div>
+              <div className="kpi-sous">priorités cette semaine</div>
+            </div>
+          </div>
+
+          {/* File prioritaire */}
+          {priorites.length === 0 ? (
+            <div className="carte" style={{ color: "var(--vert)", fontWeight: 500 }}>
+              Tous les étudiants à risque ont une intervention ouverte, ou aucun ne dépasse le seuil.
+            </div>
+          ) : (
+            <div className="carte" style={{ marginBottom: 24 }}>
+              <h3 style={{ marginTop: 0, color: "var(--rouge)" }}>
+                À contacter cette semaine — {priorites.length} sur {kpis.n_sans_suivi}
+              </h3>
+              <div className="tableau-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Étudiant</th>
+                      <th>Module</th>
+                      <th>Risque</th>
+                      <th>Raisons</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {priorites.map((item: any) => (
+                      <tr key={`${item.id_etudiant}-${item.id_module_presentation}`}>
+                        <td>
+                          <Link to={`/etudiants/${item.id_etudiant}`} style={{ fontWeight: 500 }}>
+                            {item.id_etudiant}
+                          </Link>
+                        </td>
+                        <td>{item.code_module} {item.code_presentation}</td>
+                        <td><PastilleRisque score={item.risk_score} /></td>
+                        <td style={{ fontSize: 12, color: "var(--texte-att)", maxWidth: 320 }}>
+                          {item.raisons?.map((r: string, i: number) => (
+                            <div key={i} style={{ marginBottom: 2 }}>• {r}</div>
+                          ))}
+                        </td>
+                        <td>
+                          <button
+                            className="bouton"
+                            style={{ fontSize: 12, padding: "4px 10px" }}
+                            onClick={() => setModal({ idEtudiant: item.id_etudiant, idModule: item.id_module_presentation })}
+                          >
+                            + Intervenir
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {/* Déjà pris en charge */}
+          {dejaSuivis.length > 0 && (
+            <div className="carte">
+              <h3 style={{ marginTop: 0, color: "var(--vert)" }}>
+                Suivi actif — {dejaSuivis.length} étudiant{dejaSuivis.length > 1 ? "s" : ""}
+              </h3>
+              <div className="tableau-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Étudiant</th>
+                      <th>Module</th>
+                      <th>Risque</th>
+                      <th>Raisons</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {dejaSuivis.map((item: any) => (
+                      <tr key={`${item.id_etudiant}-${item.id_module_presentation}`} style={{ opacity: 0.6 }}>
+                        <td><Link to={`/etudiants/${item.id_etudiant}`}>{item.id_etudiant}</Link></td>
+                        <td>{item.code_module} {item.code_presentation}</td>
+                        <td><PastilleRisque score={item.risk_score} /></td>
+                        <td style={{ fontSize: 12, color: "var(--texte-att)", maxWidth: 320 }}>
+                          {item.raisons?.map((r: string, i: number) => (
+                            <div key={i} style={{ marginBottom: 2 }}>• {r}</div>
+                          ))}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+        </>
       )}
 
-      {req.donnees && req.donnees.disponible && (
-        <>
-          <section style={{ marginBottom: 24 }}>
-            <h3>Informations générales</h3>
-            <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-              <Metrique label="Version" valeur={req.donnees.version ?? "—"} />
-              <Metrique label="Date d'entraînement" valeur={req.donnees.date_entrainement ?? "—"} />
-              <Metrique label="Modèle retenu" valeur={req.donnees.modele_retenu ?? "—"} />
-              <Metrique label="Fenêtre features" valeur={req.donnees.fenetre_features ?? "—"} />
-            </div>
-            <p style={{ marginTop: 12, fontSize: "0.9em", color: "var(--texte-att)" }}>
-              <strong>Cible :</strong> {req.donnees.cible}
-              {" · "}
-              <strong>Données :</strong> {req.donnees.n_inscriptions_total?.toLocaleString("fr-FR")} inscriptions
-              (OULAD 2013-2014)
-            </p>
-            <p style={{ fontSize: "0.88em", color: "var(--texte-att-2)", marginTop: 4 }}>
-              {req.donnees.audit_fuite}
-            </p>
-          </section>
-
-          <section style={{ marginBottom: 24 }}>
-            <h3>Performances (split aléatoire 80/20 par étudiant)</h3>
-            <div style={{ overflowX: "auto" }}>
-              <table>
-                <thead>
-                  <tr>
-                    <th>Modèle</th>
-                    <th>AUC</th>
-                    <th>F1</th>
-                    <th>Précision</th>
-                    <th>Rappel</th>
-                    <th>Brier</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {Object.values(req.donnees.split_aleatoire?.resultats ?? {}).map((m: unknown) => {
-                    const met = m as Record<string, string | number>;
-                    const estRetenu = met.modele === req.donnees.modele_retenu || met.modele === "Gradient Boosting";
-                    return (
-                      <tr key={met.modele as string}
-                          style={estRetenu ? { fontWeight: 600, background: "rgba(59,130,246,0.08)" } : {}}>
-                        <td>{met.modele as string}</td>
-                        <td>{(met.auc as number).toFixed(4)}</td>
-                        <td>{(met.f1 as number).toFixed(4)}</td>
-                        <td>{(met.precision as number)?.toFixed(4) ?? "—"}</td>
-                        <td>{(met.rappel as number)?.toFixed(4) ?? "—"}</td>
-                        <td>{(met.brier as number)?.toFixed(4) ?? "—"}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          <section style={{ marginBottom: 24 }}>
-            <h3>Validation temporelle (entraîné sur 2013, testé sur 2014)</h3>
-            <p style={{ fontSize: "0.9em", color: "var(--texte-att)" }}>
-              {req.donnees.split_temporel?.description}
-              {" · "}n_train={req.donnees.split_temporel?.n_train_2013?.toLocaleString("fr-FR")}
-              {" · "}n_test={req.donnees.split_temporel?.n_test_2014?.toLocaleString("fr-FR")}
-            </p>
-            {req.donnees.split_temporel?.modules_seulement_2014?.length > 0 && (
-              <p style={{ fontSize: "0.88em", color: "var(--texte-att-2)" }}>
-                Modules présents uniquement en 2014 :{" "}
-                {req.donnees.split_temporel.modules_seulement_2014.join(", ")}.
-              </p>
-            )}
-            <div style={{ overflowX: "auto" }}>
-              <table>
-                <thead>
-                  <tr>
-                    <th>Modèle</th>
-                    <th>AUC</th>
-                    <th>F1</th>
-                    <th>Brier</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {Object.values(req.donnees.split_temporel?.resultats ?? {}).map((m: unknown) => {
-                    const met = m as Record<string, string | number>;
-                    return (
-                      <tr key={met.modele as string}>
-                        <td>{met.modele as string}</td>
-                        <td>{(met.auc as number).toFixed(4)}</td>
-                        <td>{(met.f1 as number).toFixed(4)}</td>
-                        <td>{(met.brier as number)?.toFixed(4) ?? "—"}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          <section style={{ marginBottom: 24 }}>
-            <h3>AUC selon la précocité de l'alerte</h3>
-            <div style={{ overflowX: "auto" }}>
-              <table>
-                <thead>
-                  <tr>
-                    <th>Semaine max</th>
-                    <th>GB — AUC</th>
-                    <th>LR — AUC</th>
-                    <th>RF — AUC</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {(req.donnees.fenetres_alerte ?? []).map((f: Record<string, unknown>) => (
-                    <tr key={f.semaine_max as number}
-                        style={f.semaine_max === 4 ? { background: "rgba(59,130,246,0.08)", fontWeight: 600 } : {}}>
-                      <td>Semaine {f.semaine_max as number}</td>
-                      <td>{((f.gradient_boosting as Record<string, number>)?.auc ?? 0).toFixed(4)}</td>
-                      <td>{((f.logreg as Record<string, number>)?.auc ?? 0).toFixed(4)}</td>
-                      <td>{((f.random_forest as Record<string, number>)?.auc ?? 0).toFixed(4)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <p style={{ fontSize: "0.85em", color: "var(--texte-att-2)", marginTop: 8 }}>
-              La fenêtre actuelle (semaine 4, surlignée) est le compromis entre précocité et performance.
-            </p>
-          </section>
-
-          <section style={{ marginBottom: 24 }}>
-            <h3>Équité du modèle</h3>
-            {Object.entries(
-              (req.donnees.equite?.ecarts_auc_max ?? {}) as Record<string, number>
-            ).map(([dim, ecart]) => (
-              <p key={dim} style={{ fontSize: "0.9em" }}>
-                <strong>{dim} :</strong> écart AUC max = {ecart.toFixed(4)}
-                {ecart > 0.05 && (
-                  <span style={{ color: "var(--ambre)", fontWeight: 600 }}>
-                    {" "}⚠ Écart notable (&gt; 0.05) — à surveiller
-                  </span>
-                )}
-              </p>
-            ))}
-            <p style={{ fontSize: "0.88em", color: "var(--texte-att-2)" }}>
-              Écart notable sur la tranche d'âge 55+ (n=42, AUC~0.74 vs 0.83). Résultat cohérent
-              avec la faible représentation de cette tranche dans OULAD.
-            </p>
-          </section>
-
-          <section style={{ marginBottom: 24 }}>
-            <h3>Principales raisons du score (niveau global)</h3>
-            <ul style={{ color: "var(--texte)", lineHeight: 1.8 }}>
-              {(req.donnees.explicabilite?.top3_raisons_francais ?? []).map((r: string, i: number) => (
-                <li key={i}>{r}</li>
-              ))}
-            </ul>
-            <p style={{ fontSize: "0.88em", color: "var(--texte-att-2)" }}>
-              Méthode : {req.donnees.explicabilite?.methode ?? "—"}
-            </p>
-          </section>
-
-          <section style={{ marginBottom: 24 }}>
-            <h3>Limites connues</h3>
-            <ul style={{ fontSize: "0.9em", lineHeight: 1.8, color: "var(--texte)" }}>
-              <li>Données OULAD uniquement (Open University, Royaume-Uni, 2013-2014) — généralisation non garantie.</li>
-              <li>Fenêtre de 4 semaines : signaux très précoces peuvent manquer pour certains modules.</li>
-              <li>Étudiants de 55 ans et plus sous-représentés (n=42 en test) : AUC plus faible.</li>
-              <li>Pas de données de contexte (difficultés financières, santé).</li>
-              <li>Le score est une probabilité historique, pas une prédiction individuelle certaine.</li>
-              <li>Calibration : gain isotonique insuffisant (Δ Brier &lt; 0.005).</li>
-            </ul>
-          </section>
-
-          <section>
-            <h3>Usages prévus et interdits</h3>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, fontSize: "0.9em" }}>
-              <div style={{
-                background: "rgba(34,197,94,0.08)",
-                border: "1px solid rgba(34,197,94,0.2)",
-                padding: 14, borderRadius: 8
-              }}>
-                <strong style={{ color: "var(--vert)" }}>Usages prévus ✓</strong>
-                <ul style={{ marginTop: 8, color: "var(--texte)", lineHeight: 1.8 }}>
-                  <li>Prioriser les étudiants à contacter en début de module</li>
-                  <li>Aider les tuteurs à concentrer leur attention</li>
-                  <li>Repérer les modules à risque structurellement élevé</li>
-                </ul>
-              </div>
-              <div style={{
-                background: "rgba(239,68,68,0.08)",
-                border: "1px solid rgba(239,68,68,0.2)",
-                padding: 14, borderRadius: 8
-              }}>
-                <strong style={{ color: "var(--rouge)" }}>Usages interdits ✗</strong>
-                <ul style={{ marginTop: 8, color: "var(--texte)", lineHeight: 1.8 }}>
-                  <li>Décision automatique d'exclusion ou de sanction</li>
-                  <li>Communication du score à l'étudiant sans accompagnement</li>
-                  <li>Remplacement du jugement pédagogique humain</li>
-                </ul>
-              </div>
-            </div>
-          </section>
-        </>
+      {modal && (
+        <InterventionModal
+          idEtudiant={modal.idEtudiant}
+          idModulePresentation={modal.idModule}
+          onFerme={() => setModal(null)}
+          onCree={() => {
+            setModal(null);
+            req.recharger();
+          }}
+        />
       )}
     </div>
   );

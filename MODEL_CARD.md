@@ -112,11 +112,13 @@ GradientBoostingClassifier(
 
 ### Utilité métier (lift top-k)
 
+Modèle déployé sur le split aléatoire reconstruit (GroupShuffleSplit 80/20, graine=42, pipeline actuel). Référence originale entraînement initial (pipeline v1) : top_10 % = 0,9057.
+
 | Seuil | N inscrits | Précision | Lift |
 |-------|------------|-----------|------|
-| Top 5 % | 323 | 0.9598 | 3.20 |
-| Top 10 % | 647 | 0.9057 | 3.02 |
-| Top 20 % | 1 294 | 0.7720 | 2.57 |
+| Top 5 % | 324 | 0,9660 | 3,20 |
+| Top 10 % | 647 | 0,9134 | 3,02 |
+| Top 20 % | 1 294 | 0,7782 | 2,58 |
 
 ### Seuils de classement par capacité de suivi
 
@@ -205,6 +207,66 @@ Entraînement sans chaque groupe de variables sensibles — pipeline EXACT du mo
 
 ---
 
+## Données sans évaluation dans la fenêtre (Tâche 4.1)
+
+Mesure empirique sur les 32 593 inscriptions :
+
+| Groupe | N | Taux abandon |
+|--------|---|-------------|
+| Avec note en sem. 1-4 | 20 819 (63.9 %) | 19.3 % |
+| **Sans note en sem. 1-4** | **11 774 (36.1 %)** | **52.1 %** |
+
+L'absence de note est un signal fort (+32.8 pp). Elle est intégrée via la feature booléenne `aucune_soumission` (valeur explicite, non imputée). Le modèle peut donc distinguer les étudiants "inactifs" des étudiants "actifs mais peu performants".
+
+---
+
+## Effet du module CCC sur l'AUC temporelle (Tâche 4.2)
+
+Le module CCC est présent uniquement dans le jeu de test 2014 (absent de l'entraînement 2013). On pouvait supposer que son absence à l'entraînement dégrade l'AUC temporelle.
+
+Test : même modèle (entraîné sur 2013), deux populations de test distinctes :
+
+| Population | n | AUC |
+|-----------|---|-----|
+| Tout 2014 (avec CCC) | 19 064 | 0.7950 |
+| 2014 sans module CCC | 14 630 | 0.7972 |
+
+Différence observée : −0.0022 (CCC dégrade légèrement l'AUC).  
+Bootstrap percentile IC95 sur la différence (n=1 000, graine=42) : **[−0.0053, +0.0011]**.  
+L'IC inclut 0 → **l'effet CCC n'est pas établi statistiquement.**
+
+La dégradation de l'AUC temporelle (0.8254 → 0.7914, −0.034) est donc cohérente avec un décalage inter-annuel général, et non spécifiquement explicable par le module CCC.
+
+---
+
+## Utilité métier — simulation (Tâche 3)
+
+Simulation sur les deux splits avec 4 stratégies × seuils proportionnels ∈ {top 1 %, 2 %, 5 %, 10 %}. Bootstrap **apparié par étudiant** (n=1 000, graine=42), IC percentile. Heuristique : précision moyennée sur 100 perturbations aléatoires (neutralise les ex-æquo). `file_action` = modèle après exclusion des 20 % en tête selon l'heuristique (simule les étudiants déjà suivis). Critère établi : IC exclut 0 **ET** diff\_obs appartient à l'IC.
+
+Métrique : **précision\@top‑pct** = proportion de vrais abandons parmi le top pct% de la cohorte de test.
+
+**Split aléatoire (GroupShuffleSplit 80/20, n_test=6 471, taux abandon=30.2 %) :**
+
+| Seuil | K approx. | Aléatoire | Heuristique | Modèle | File d'action | Diff (mod−heur) | IC95 | Établi |
+|-------|-----------|-----------|-------------|--------|---------------|-----------------|------|--------|
+| Top 1 % | ~65 | 0.302 | 0.764 | 1.000 | 0.708 | +0.236 | [0.146, 0.325] | ✅ Oui |
+| Top 2 % | ~129 | 0.302 | 0.798 | 0.984 | 0.667 | +0.186 | [0.136, 0.268] | ✅ Oui |
+| Top 5 % | ~324 | 0.302 | 0.785 | 0.966 | 0.590 | +0.181 | [0.137, 0.221] | ✅ Oui |
+| Top 10 % | ~647 | 0.302 | 0.818 | 0.913 | 0.507 | +0.096 | [0.071, 0.119] | ✅ Oui |
+
+**Split temporel (train 2013 → test 2014, n_test=19 064, taux abandon=33.8 %) :**
+
+| Seuil | K approx. | Aléatoire | Heuristique | Modèle | File d'action | Diff (mod−heur) | IC95 | Établi |
+|-------|-----------|-----------|-------------|--------|---------------|-----------------|------|--------|
+| Top 1 % | ~191 | 0.338 | 0.785 | 0.974 | 0.712 | +0.189 | [0.133, 0.248] | ✅ Oui |
+| Top 2 % | ~381 | 0.338 | 0.764 | 0.966 | 0.674 | +0.202 | [0.165, 0.241] | ✅ Oui |
+| Top 5 % | ~953 | 0.338 | 0.793 | 0.954 | 0.569 | +0.161 | [0.134, 0.184] | ✅ Oui |
+| Top 10 % | ~1 906 | 0.338 | 0.840 | 0.919 | 0.502 | +0.079 | [0.065, 0.092] | ✅ Oui |
+
+L'avantage du modèle sur l'heuristique est **établi (IC95 exclut 0, diff\_obs ∈ IC) à tous les seuils** sur les deux splits. Résultats archivés dans `backend/ml/metrics.json` section `simulation_utilite`.
+
+---
+
 ## Limites connues
 
 1. Données OULAD uniquement (Open University, UK, 2013-2014) — généralisation à d'autres institutions non évaluée.
@@ -212,7 +274,7 @@ Entraînement sans chaque groupe de variables sensibles — pipeline EXACT du mo
 3. Étudiants de 55 ans et plus sous-représentés : AUC plus faible.
 4. Pas de données de contexte non observables (difficultés financières, santé, contraintes familiales).
 5. L'indice de risque n'est pas calibré (calibration isotonique non retenue, Δ Brier=0.0005) : il ne représente pas une probabilité d'abandon estimée, mais un score de classement — voir `calibration_gradient_boosting.png`.
-6. Module CCC absent de l'entraînement (uniquement 2014) — performances sur ce module à surveiller.
+6. Module CCC : absent de l'entraînement 2013 — l'effet sur l'AUC temporelle a été testé et n'est **pas établi statistiquement** (IC95 de la différence inclut 0, voir section ci-dessus).
 
 ---
 

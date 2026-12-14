@@ -158,7 +158,7 @@ export default function Dashboard() {
           <div className="carte-kpi">
             <div className="kpi-en-tete">
               <div className="libelle">Réussite</div>
-              <div className="kpi-dot" style={{ color: "#4ade80", background: "rgba(74,222,128,0.10)" }}>↑ pass</div>
+              <div className="kpi-dot" style={{ color: "#4ade80", background: "rgba(74,222,128,0.10)" }}>↑ validés</div>
             </div>
             <div className="valeur">{(kpi.taux_reussite * 100).toFixed(1)} %</div>
             <div className="kpi-sous">{nbPass.toLocaleString("fr-FR")} inscrits</div>
@@ -166,7 +166,7 @@ export default function Dashboard() {
           <div className="carte-kpi">
             <div className="kpi-en-tete">
               <div className="libelle">Abandon</div>
-              <div className="kpi-dot" style={{ color: "#f87171", background: "rgba(248,113,113,0.10)" }}>↓ withdrawn</div>
+              <div className="kpi-dot" style={{ color: "#f87171", background: "rgba(248,113,113,0.10)" }}>↓ désinscrits</div>
             </div>
             <div className="valeur">{(kpi.taux_abandon * 100).toFixed(1)} %</div>
             <div className="kpi-sous">{nbWithdrawn.toLocaleString("fr-FR")} désinscriptions</div>
@@ -174,10 +174,10 @@ export default function Dashboard() {
           <div className="carte-kpi">
             <div className="kpi-en-tete">
               <div className="libelle">Échec</div>
-              <div className="kpi-dot" style={{ color: "#fb923c", background: "rgba(251,146,60,0.10)" }}>fail</div>
+              <div className="kpi-dot" style={{ color: "#fb923c", background: "rgba(251,146,60,0.10)" }}>échoués</div>
             </div>
             <div className="valeur">{(kpi.taux_echec * 100).toFixed(1)} %</div>
-            <div className="kpi-sous">{nbFail.toLocaleString("fr-FR")} résultats fail</div>
+            <div className="kpi-sous">{nbFail.toLocaleString("fr-FR")} résultats en échec</div>
           </div>
         </div>
       )}
