@@ -106,7 +106,7 @@ describe('Transparence', () => {
   it('affiche la conclusion CCC non établi', async () => {
     render(<Transparence />, { wrapper: MemoryRouter })
     await waitFor(() => {
-      expect(screen.getByText(/effet non établi statistiquement/i)).toBeInTheDocument()
+      expect(screen.getByText(/aucun effet statistiquement établi/i)).toBeInTheDocument()
     })
   })
 
