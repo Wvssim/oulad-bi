@@ -99,14 +99,54 @@ la première ouverture du tableau de bord après une pause peut sembler bloquée
    exécuter l'API et le frontend en local via `docker compose up` et présenter
    la démonstration en local (toujours gratuit, zéro dépendance réseau).
 
-## 6. Lancement local complet (sans déploiement)
+## 6. Service unique (v9) — un Dockerfile pour tout
+
+À partir de la v9, un seul `Dockerfile` à la racine construit le frontend Vite **et** lance le backend FastAPI qui sert les fichiers statiques (`frontend/dist/`) en plus de l'API. Plus besoin d'héberger le frontend séparément.
 
 ```powershell
-docker compose up --build
+# Build et démarrage local
+docker build -t oulad-bi .
+docker run -p 8000:8000 oulad-bi
+# App disponible sur http://localhost:8000
+# API doc : http://localhost:8000/docs
 ```
 
-- Frontend : http://localhost:5173
-- API : http://localhost:8000 (documentation interactive : http://localhost:8000/docs)
+Variables d'environnement disponibles au moment du `docker build` (passer avec `--build-arg`) :
+
+| Variable | Défaut | Description |
+|---|---|---|
+| `VITE_API_URL` | `""` (même domaine) | URL absolue de l'API si différent de l'origin |
+| `VITE_MODE_DEMO` | `""` | Mettre `lecture` pour masquer les pages complètes |
+| `VITE_POWERBI_EMBED_URL` | `""` | URL embed Power BI (optionnelle) |
+
+### Déploiement Railway / Render (single service)
+
+Render et Railway peuvent utiliser le Dockerfile racine directement :
+
+- **Railway** : connecter le dépôt, Railway détecte `Dockerfile` automatiquement, déploie sur le port 8000.
+- **Render** : _New → Web Service_, Root Directory = `.` (racine), Runtime = Docker.
+
+L'URL produite est unique et sert à la fois l'API et le frontend.
+
+### Vérification du déploiement
+
+```powershell
+python scripts/verifier_deploiement.py --url http://localhost:8000
+# ou
+python scripts/verifier_deploiement.py --url https://<ton-service>.onrender.com
+```
+
+## 6b. Lancement local complet (sans Docker)
+
+```powershell
+# Terminal 1 — backend
+cd backend
+..\.venv\Scripts\uvicorn app.main:app --reload
+
+# Terminal 2 — frontend (dev)
+cd frontend
+npm run dev
+```
 
 Aucune dépendance au DWH PostgreSQL : le backend lit `backend/data/*.csv`
 (regénérables avec `python scripts/export_dwh_snapshot.py` si le DWH change).

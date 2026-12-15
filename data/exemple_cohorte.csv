@@ -1,0 +1,201 @@
+id_etudiant,id_module_presentation,code_module,code_presentation,genre,region,highest_education,imd_band,age_band,nb_tentatives_precedentes,credits_etudies,total_clics_total,nb_semaines_actives,nb_soumissions,score_moyen,taux_retard
+580657,8,CCC,2014J,M,East Anglian Region,A Level or Equivalent,70-80%,0-35,0,90,240.0,7.0,1.0,67.0,1.0
+574663,18,FFF,2014B,M,Yorkshire Region,Lower Than A Level,30-40%,0-35,0,240,286.0,7.0,,,
+605313,12,DDD,2014J,M,North Region,A Level or Equivalent,30-40%,0-35,1,90,7.0,2.0,,,
+2432551,6,BBB,2014J,M,Scotland,A Level or Equivalent,0-10%,35-55,0,60,280.0,3.0,1.0,100.0,0.0
+609605,8,CCC,2014J,M,Wales,HE Qualification,70-80%,0-35,1,60,233.0,7.0,1.0,67.0,1.0
+596601,17,FFF,2013J,F,South East Region,A Level or Equivalent,70-80%,0-35,0,180,,,,,
+596052,8,CCC,2014J,M,South East Region,Lower Than A Level,20-30%,0-35,0,120,11.0,3.0,,,
+610416,5,BBB,2014B,F,South East Region,Lower Than A Level,30-40%,35-55,0,60,226.0,7.0,1.0,59.0,1.0
+205417,10,DDD,2013J,M,West Midlands Region,Lower Than A Level,80-90%,0-35,0,60,286.0,7.0,,,
+502470,12,DDD,2014J,M,West Midlands Region,Lower Than A Level,30-40%,0-35,0,60,96.0,4.0,1.0,80.0,0.0
+676150,8,CCC,2014J,M,Scotland,A Level or Equivalent,90-100%,0-35,0,60,10.0,2.0,,,
+189143,12,DDD,2014J,F,South East Region,HE Qualification,90-100%,35-55,0,120,139.0,8.0,1.0,90.0,0.0
+602713,17,FFF,2013J,M,Scotland,HE Qualification,20-30%,0-35,0,90,1975.0,8.0,2.0,90.0,0.0
+589009,21,GGG,2014B,F,South West Region,Lower Than A Level,20-30%,0-35,0,30,3.0,1.0,,,
+609573,11,DDD,2014B,M,East Anglian Region,A Level or Equivalent,60-70%,0-35,1,180,520.0,8.0,1.0,71.0,0.0
+578495,19,FFF,2014J,M,South East Region,HE Qualification,60-70%,0-35,0,60,153.0,5.0,1.0,74.0,0.0
+558068,3,BBB,2013B,F,South East Region,A Level or Equivalent,50-60%,0-35,0,120,238.0,6.0,1.0,75.0,0.0
+2638464,11,DDD,2014B,M,London Region,HE Qualification,20-30%,0-35,0,60,73.0,4.0,,,
+682569,19,FFF,2014J,M,South Region,A Level or Equivalent,20-30%,35-55,0,120,1369.0,7.0,1.0,84.0,0.0
+611520,8,CCC,2014J,M,North Western Region,A Level or Equivalent,60-70%,0-35,0,180,,,,,
+477833,19,FFF,2014J,M,London Region,Lower Than A Level,50-60%,35-55,1,60,415.0,8.0,6.0,65.16666666666667,0.0
+595018,6,BBB,2014J,F,Wales,HE Qualification,10-20,35-55,0,60,,,,,
+570045,15,EEE,2014J,M,East Anglian Region,A Level or Equivalent,40-50%,0-35,0,60,700.0,8.0,,,
+422697,18,FFF,2014B,M,East Anglian Region,A Level or Equivalent,20-30%,35-55,0,60,3483.0,8.0,1.0,94.0,0.0
+630045,18,FFF,2014B,M,North Western Region,Lower Than A Level,70-80%,0-35,0,60,1192.0,8.0,1.0,78.0,0.0
+165243,3,BBB,2013B,M,Wales,A Level or Equivalent,50-60%,35-55,0,60,493.0,7.0,1.0,80.0,0.0
+365939,10,DDD,2013J,F,Wales,Lower Than A Level,0-10%,0-35,0,90,192.0,4.0,,,
+617018,18,FFF,2014B,M,London Region,Lower Than A Level,40-50%,0-35,0,60,67.0,4.0,1.0,72.0,0.0
+2619496,11,DDD,2014B,M,South Region,Post Graduate Qualification,90-100%,35-55,0,60,161.0,7.0,1.0,86.0,0.0
+544052,14,EEE,2014B,M,Scotland,A Level or Equivalent,40-50%,0-35,0,30,663.0,6.0,1.0,88.0,0.0
+415298,5,BBB,2014B,F,South East Region,Lower Than A Level,50-60%,0-35,1,120,,,,,
+656579,19,FFF,2014J,F,South West Region,A Level or Equivalent,50-60%,0-35,0,60,2376.0,7.0,3.0,90.33333333333333,0.0
+2570253,10,DDD,2013J,M,South East Region,Lower Than A Level,70-80%,35-55,0,120,1454.0,8.0,1.0,95.0,0.0
+583232,17,FFF,2013J,M,West Midlands Region,A Level or Equivalent,70-80%,0-35,0,60,1064.0,8.0,1.0,98.0,0.0
+633914,15,EEE,2014J,F,East Midlands Region,A Level or Equivalent,50-60%,0-35,0,60,378.0,5.0,,,
+682217,15,EEE,2014J,M,East Midlands Region,Lower Than A Level,50-60%,0-35,0,60,132.0,5.0,,,
+678213,6,BBB,2014J,F,South West Region,A Level or Equivalent,20-30%,0-35,0,60,170.0,5.0,1.0,1.0,0.0
+272623,17,FFF,2013J,M,Yorkshire Region,A Level or Equivalent,0-10%,0-35,0,120,376.0,8.0,1.0,80.0,0.0
+613199,5,BBB,2014B,F,Ireland,A Level or Equivalent,0-10%,0-35,1,120,1.0,1.0,3.0,78.0,0.0
+469977,18,FFF,2014B,M,Wales,Lower Than A Level,10-20,35-55,0,60,1400.0,7.0,3.0,85.0,0.0
+696729,19,FFF,2014J,M,North Western Region,A Level or Equivalent,30-40%,0-35,0,60,1303.0,8.0,3.0,78.66666666666667,0.0
+652659,19,FFF,2014J,M,East Midlands Region,Lower Than A Level,60-70%,0-35,0,60,645.0,7.0,2.0,87.0,0.0
+597242,11,DDD,2014B,F,East Midlands Region,Lower Than A Level,10-20,0-35,1,120,683.0,4.0,,,
+582005,20,GGG,2013J,M,North Western Region,Lower Than A Level,30-40%,35-55,0,150,73.0,7.0,,,
+606574,20,GGG,2013J,F,London Region,A Level or Equivalent,20-30%,0-35,0,30,36.0,3.0,,,
+124909,4,BBB,2013J,M,Yorkshire Region,Lower Than A Level,40-50%,35-55,0,60,229.0,7.0,1.0,76.0,0.0
+551774,10,DDD,2013J,M,London Region,Lower Than A Level,80-90%,0-35,0,60,34.0,2.0,,,
+305909,6,BBB,2014J,F,South Region,A Level or Equivalent,60-70%,35-55,0,60,188.0,5.0,1.0,100.0,0.0
+654295,8,CCC,2014J,F,Ireland,A Level or Equivalent,10-20,35-55,0,90,305.0,8.0,1.0,78.0,1.0
+2540746,3,BBB,2013B,F,West Midlands Region,Lower Than A Level,10-20,0-35,0,60,38.0,3.0,,,
+398949,3,BBB,2013B,F,Yorkshire Region,A Level or Equivalent,10-20,0-35,0,60,,,,,
+623641,12,DDD,2014J,F,London Region,A Level or Equivalent,0-10%,35-55,0,60,232.0,7.0,1.0,65.0,0.0
+585724,17,FFF,2013J,M,Yorkshire Region,Lower Than A Level,0-10%,35-55,0,60,1034.0,8.0,1.0,72.0,0.0
+606442,6,BBB,2014J,F,East Anglian Region,A Level or Equivalent,20-30%,0-35,0,60,74.0,3.0,1.0,1.0,0.0
+601180,19,FFF,2014J,M,Scotland,HE Qualification,70-80%,35-55,1,60,29.0,1.0,4.0,62.5,0.0
+281656,13,EEE,2013J,M,North Region,Lower Than A Level,30-40%,0-35,0,210,336.0,7.0,,,
+581697,10,DDD,2013J,M,West Midlands Region,A Level or Equivalent,50-60%,0-35,0,60,253.0,6.0,1.0,78.0,0.0
+539401,18,FFF,2014B,M,London Region,A Level or Equivalent,20-30%,35-55,2,120,266.0,7.0,2.0,68.0,0.0
+2415480,11,DDD,2014B,M,Wales,HE Qualification,30-40%,35-55,0,90,439.0,8.0,1.0,96.0,0.0
+684687,6,BBB,2014J,F,South East Region,Lower Than A Level,30-40%,35-55,0,60,245.0,6.0,1.0,1.0,0.0
+472060,9,DDD,2013B,F,South East Region,Lower Than A Level,80-90%,35-55,1,60,398.0,6.0,2.0,89.5,0.5
+649761,8,CCC,2014J,M,Yorkshire Region,A Level or Equivalent,10-20,35-55,0,120,390.0,8.0,1.0,33.0,1.0
+502512,16,FFF,2013B,M,East Midlands Region,HE Qualification,10-20,0-35,1,180,934.0,8.0,2.0,72.0,0.0
+645451,15,EEE,2014J,M,London Region,Lower Than A Level,50-60%,0-35,0,90,1133.0,7.0,,,
+588524,13,EEE,2013J,M,Scotland,HE Qualification,70-80%,0-35,0,60,370.0,5.0,,,
+1771053,3,BBB,2013B,F,West Midlands Region,Lower Than A Level,80-90%,35-55,0,60,307.0,6.0,1.0,60.0,0.0
+482173,12,DDD,2014J,F,Scotland,A Level or Equivalent,30-40%,0-35,1,60,45.0,3.0,4.0,94.75,0.0
+590107,4,BBB,2013J,F,London Region,Lower Than A Level,20-30%,0-35,0,120,87.0,5.0,1.0,58.0,0.0
+574955,17,FFF,2013J,M,North Region,Lower Than A Level,20-30%,0-35,0,120,195.0,2.0,1.0,88.0,1.0
+508068,16,FFF,2013B,M,Wales,HE Qualification,60-70%,0-35,1,210,380.0,6.0,1.0,84.0,1.0
+1514245,18,FFF,2014B,M,East Midlands Region,Lower Than A Level,0-10%,35-55,0,90,989.0,8.0,,,
+548885,3,BBB,2013B,F,South East Region,Lower Than A Level,80-90%,0-35,0,60,233.0,6.0,1.0,90.0,0.0
+684967,15,EEE,2014J,M,Scotland,A Level or Equivalent,10-20,0-35,0,30,623.0,8.0,1.0,97.0,0.0
+676766,12,DDD,2014J,M,South Region,Lower Than A Level,40-50%,0-35,0,70,129.0,6.0,,,
+596982,17,FFF,2013J,M,East Midlands Region,A Level or Equivalent,80-90%,0-35,0,120,758.0,7.0,1.0,74.0,0.0
+527713,17,FFF,2013J,M,North Western Region,Lower Than A Level,30-40%,0-35,0,60,786.0,7.0,2.0,91.0,0.0
+596016,4,BBB,2013J,M,Yorkshire Region,Lower Than A Level,10-20,0-35,0,60,114.0,5.0,1.0,58.0,1.0
+684305,12,DDD,2014J,F,South West Region,A Level or Equivalent,10-20,0-35,0,90,90.0,4.0,1.0,40.0,0.0
+652064,19,FFF,2014J,M,South West Region,Lower Than A Level,20-30%,35-55,0,60,1233.0,6.0,1.0,98.0,0.0
+622130,18,FFF,2014B,F,Yorkshire Region,A Level or Equivalent,10-20,0-35,0,120,347.0,4.0,1.0,61.0,0.0
+582154,17,FFF,2013J,M,South East Region,A Level or Equivalent,90-100%,0-35,0,90,68.0,2.0,,,
+631663,8,CCC,2014J,F,London Region,A Level or Equivalent,30-40%,0-35,1,60,145.0,4.0,1.0,100.0,1.0
+2652268,18,FFF,2014B,F,West Midlands Region,A Level or Equivalent,0-10%,35-55,0,60,56.0,2.0,,,
+424987,9,DDD,2013B,M,Wales,A Level or Equivalent,0-10%,0-35,0,120,289.0,7.0,2.0,77.0,0.5
+1903095,6,BBB,2014J,F,East Anglian Region,Lower Than A Level,10-20,35-55,0,60,94.0,6.0,1.0,1.0,0.0
+576550,4,BBB,2013J,F,North Western Region,A Level or Equivalent,0-10%,0-35,0,180,,,,,
+2599883,19,FFF,2014J,F,Scotland,A Level or Equivalent,30-40%,0-35,0,240,1312.0,8.0,2.0,89.5,0.0
+484574,17,FFF,2013J,F,Scotland,Lower Than A Level,50-60%,0-35,0,60,919.0,6.0,1.0,66.0,0.0
+631813,11,DDD,2014B,M,North Western Region,HE Qualification,0-10%,0-35,0,60,141.0,6.0,1.0,43.0,0.0
+322499,8,CCC,2014J,M,Scotland,A Level or Equivalent,90-100%,0-35,0,120,239.0,7.0,1.0,78.0,1.0
+545223,5,BBB,2014B,F,East Midlands Region,Lower Than A Level,0-10%,0-35,1,60,7.0,1.0,10.0,71.2,0.0
+545118,9,DDD,2013B,M,North Western Region,A Level or Equivalent,0-10%,0-35,0,90,228.0,4.0,2.0,49.5,0.5
+624927,11,DDD,2014B,M,East Midlands Region,HE Qualification,80-90%,0-35,0,60,235.0,5.0,1.0,88.0,0.0
+628312,2,AAA,2014J,F,South East Region,HE Qualification,80-90%,0-35,0,120,77.0,1.0,,,
+1729833,20,GGG,2013J,F,South East Region,A Level or Equivalent,30-40%,35-55,0,30,10.0,2.0,,,
+546632,3,BBB,2013B,F,East Midlands Region,A Level or Equivalent,40-50%,0-35,0,60,309.0,6.0,1.0,87.0,0.0
+2598509,13,EEE,2013J,M,London Region,Lower Than A Level,30-40%,0-35,0,60,365.0,5.0,,,
+635245,5,BBB,2014B,M,Wales,A Level or Equivalent,40-50%,35-55,0,60,,,,,
+305824,5,BBB,2014B,F,South Region,A Level or Equivalent,90-100%,0-35,2,60,,,,,
+178258,17,FFF,2013J,F,West Midlands Region,HE Qualification,10-20,35-55,0,270,,,,,
+486994,5,BBB,2014B,F,East Anglian Region,A Level or Equivalent,80-90%,0-35,0,120,1077.0,7.0,1.0,89.0,0.0
+200957,9,DDD,2013B,M,South West Region,A Level or Equivalent,40-50%,0-35,1,120,26.0,4.0,1.0,37.0,1.0
+650271,8,CCC,2014J,M,North Region,HE Qualification,?,35-55,0,120,107.0,6.0,1.0,78.0,1.0
+2383036,10,DDD,2013J,F,Yorkshire Region,A Level or Equivalent,10-20,0-35,0,120,449.0,8.0,1.0,73.0,0.0
+679395,12,DDD,2014J,F,Ireland,Lower Than A Level,10-20,0-35,0,60,172.0,7.0,1.0,50.0,0.0
+545379,16,FFF,2013B,M,West Midlands Region,A Level or Equivalent,?,0-35,0,60,471.0,8.0,1.0,68.0,1.0
+543478,12,DDD,2014J,F,Scotland,A Level or Equivalent,60-70%,0-35,0,120,291.0,9.0,1.0,65.0,0.0
+281799,12,DDD,2014J,F,South East Region,Lower Than A Level,0-10%,0-35,0,60,85.0,3.0,1.0,65.0,1.0
+606435,20,GGG,2013J,M,South West Region,Lower Than A Level,10-20,0-35,0,30,21.0,4.0,,,
+486545,13,EEE,2013J,M,South West Region,A Level or Equivalent,40-50%,0-35,0,60,246.0,5.0,,,
+555414,3,BBB,2013B,F,North Western Region,Lower Than A Level,30-40%,0-35,0,60,362.0,7.0,1.0,73.0,0.0
+562438,5,BBB,2014B,F,East Midlands Region,A Level or Equivalent,20-30%,35-55,0,60,,,,,
+545119,18,FFF,2014B,M,South Region,Lower Than A Level,90-100%,35-55,2,150,1601.0,7.0,3.0,88.33333333333333,0.0
+547390,3,BBB,2013B,F,London Region,Lower Than A Level,20-30%,0-35,0,60,32.0,4.0,1.0,56.0,0.0
+632845,11,DDD,2014B,F,South Region,HE Qualification,80-90%,0-35,0,60,935.0,8.0,1.0,88.0,0.0
+598253,4,BBB,2013J,F,Wales,A Level or Equivalent,30-40%,0-35,0,60,8.0,2.0,1.0,57.0,0.0
+531340,9,DDD,2013B,F,East Anglian Region,Lower Than A Level,20-30%,0-35,1,180,214.0,8.0,2.0,82.5,0.5
+645144,8,CCC,2014J,M,London Region,HE Qualification,80-90%,35-55,0,60,461.0,7.0,2.0,100.0,0.5
+561773,6,BBB,2014J,F,North Western Region,Lower Than A Level,50-60%,35-55,0,120,,,,,
+191000,13,EEE,2013J,M,Scotland,Post Graduate Qualification,80-90%,0-35,0,60,431.0,6.0,,,
+1078701,8,CCC,2014J,F,South West Region,HE Qualification,40-50%,35-55,0,90,1209.0,8.0,1.0,100.0,1.0
+680728,12,DDD,2014J,M,South West Region,Lower Than A Level,30-40%,0-35,0,60,118.0,5.0,1.0,70.0,0.0
+313810,3,BBB,2013B,F,South Region,A Level or Equivalent,40-50%,0-35,0,60,211.0,7.0,1.0,87.0,0.0
+228242,9,DDD,2013B,F,East Anglian Region,HE Qualification,40-50%,0-35,1,145,292.0,6.0,2.0,86.5,0.5
+686822,6,BBB,2014J,F,East Anglian Region,A Level or Equivalent,70-80%,0-35,0,60,166.0,7.0,1.0,1.0,0.0
+498138,7,CCC,2014B,M,Ireland,Lower Than A Level,70-80%,0-35,0,60,185.0,7.0,1.0,40.0,1.0
+631099,18,FFF,2014B,M,East Midlands Region,A Level or Equivalent,90-100%,35-55,0,60,121.0,5.0,1.0,80.0,1.0
+2252437,8,CCC,2014J,M,North Western Region,Lower Than A Level,0-10%,35-55,1,60,182.0,7.0,1.0,56.0,1.0
+529211,17,FFF,2013J,M,Scotland,A Level or Equivalent,70-80%,0-35,1,60,53.0,4.0,1.0,50.0,0.0
+191000,7,CCC,2014B,M,Scotland,Post Graduate Qualification,80-90%,0-35,0,60,95.0,4.0,,,
+1826819,8,CCC,2014J,M,Scotland,HE Qualification,40-50%,35-55,0,60,584.0,8.0,1.0,100.0,1.0
+651990,19,FFF,2014J,M,South West Region,A Level or Equivalent,30-40%,0-35,0,60,422.0,8.0,1.0,88.0,0.0
+632546,7,CCC,2014B,M,Scotland,A Level or Equivalent,90-100%,0-35,0,60,271.0,7.0,1.0,100.0,1.0
+616831,7,CCC,2014B,M,North Western Region,Lower Than A Level,0-10%,0-35,0,60,239.0,6.0,1.0,50.0,1.0
+560458,3,BBB,2013B,F,South East Region,A Level or Equivalent,90-100%,0-35,0,120,,,,,
+625857,5,BBB,2014B,F,Yorkshire Region,Lower Than A Level,30-40%,0-35,0,60,409.0,6.0,1.0,76.0,0.0
+545462,4,BBB,2013J,F,West Midlands Region,A Level or Equivalent,40-50%,35-55,0,60,1324.0,7.0,1.0,68.0,0.0
+570491,8,CCC,2014J,M,West Midlands Region,A Level or Equivalent,70-80%,0-35,0,90,454.0,7.0,1.0,89.0,1.0
+654570,15,EEE,2014J,M,East Anglian Region,Lower Than A Level,20-30%,0-35,0,60,,,,,
+276388,17,FFF,2013J,M,South East Region,A Level or Equivalent,20-30%,0-35,0,60,849.0,8.0,1.0,86.0,0.0
+598313,5,BBB,2014B,M,London Region,A Level or Equivalent,40-50%,35-55,0,120,13.0,3.0,1.0,50.0,0.0
+1470552,20,GGG,2013J,F,Yorkshire Region,A Level or Equivalent,20-30%,35-55,0,30,130.0,5.0,,,
+554004,5,BBB,2014B,M,East Midlands Region,HE Qualification,20-30%,35-55,1,120,222.0,6.0,1.0,62.0,0.0
+634258,21,GGG,2014B,F,West Midlands Region,A Level or Equivalent,0-10%,0-35,0,30,349.0,7.0,,,
+601934,4,BBB,2013J,F,North Western Region,Lower Than A Level,0-10%,35-55,0,180,232.0,7.0,1.0,33.0,0.0
+545697,3,BBB,2013B,F,South West Region,Lower Than A Level,50-60%,0-35,0,60,154.0,6.0,1.0,57.0,0.0
+2686609,17,FFF,2013J,M,South West Region,A Level or Equivalent,30-40%,0-35,1,60,1098.0,8.0,1.0,78.0,0.0
+620974,11,DDD,2014B,F,South West Region,A Level or Equivalent,30-40%,0-35,0,90,152.0,6.0,1.0,42.0,0.0
+502766,8,CCC,2014J,F,South West Region,A Level or Equivalent,90-100%,35-55,0,60,585.0,7.0,1.0,89.0,1.0
+189624,10,DDD,2013J,M,West Midlands Region,A Level or Equivalent,60-70%,0-35,0,150,742.0,8.0,1.0,84.0,0.0
+634744,14,EEE,2014B,M,Scotland,HE Qualification,?,0-35,0,60,388.0,7.0,,,
+508288,16,FFF,2013B,M,East Anglian Region,Lower Than A Level,10-20,0-35,1,120,2.0,1.0,,,
+541781,16,FFF,2013B,M,West Midlands Region,A Level or Equivalent,30-40%,0-35,0,150,337.0,7.0,1.0,96.0,0.0
+638544,6,BBB,2014J,F,West Midlands Region,A Level or Equivalent,10-20,0-35,0,120,24.0,4.0,1.0,100.0,0.0
+632314,11,DDD,2014B,F,East Anglian Region,A Level or Equivalent,30-40%,0-35,0,60,319.0,8.0,1.0,46.0,0.0
+607533,17,FFF,2013J,F,South West Region,Lower Than A Level,10-20,0-35,0,90,191.0,5.0,1.0,70.0,1.0
+396872,1,AAA,2013J,M,Yorkshire Region,HE Qualification,50-60%,0-35,0,180,243.0,6.0,1.0,63.0,0.0
+597744,5,BBB,2014B,F,North Region,Lower Than A Level,0-10%,0-35,0,120,,,,,
+407453,13,EEE,2013J,M,East Anglian Region,A Level or Equivalent,40-50%,0-35,0,60,1814.0,7.0,,,
+542550,19,FFF,2014J,M,North Region,A Level or Equivalent,0-10%,35-55,2,120,600.0,8.0,3.0,80.0,0.0
+626675,21,GGG,2014B,F,East Anglian Region,Lower Than A Level,30-40%,0-35,0,30,10.0,1.0,,,
+584640,10,DDD,2013J,F,South Region,A Level or Equivalent,60-70%,0-35,0,120,249.0,7.0,,,
+535303,3,BBB,2013B,F,London Region,No Formal quals,60-70%,0-35,0,60,,,,,
+394956,3,BBB,2013B,F,East Anglian Region,A Level or Equivalent,60-70%,35-55,1,195,50.0,4.0,,,
+27891,5,BBB,2014B,M,Scotland,Lower Than A Level,0-10%,0-35,4,120,25.0,2.0,6.0,69.16666666666667,0.0
+554352,3,BBB,2013B,F,Wales,Lower Than A Level,70-80%,0-35,0,120,313.0,6.0,1.0,85.0,0.0
+602453,10,DDD,2013J,F,Ireland,A Level or Equivalent,40-50%,0-35,0,120,124.0,8.0,1.0,59.0,0.0
+611405,15,EEE,2014J,M,West Midlands Region,Lower Than A Level,90-100%,0-35,1,30,692.0,7.0,,,
+31107,21,GGG,2014B,M,South West Region,Lower Than A Level,40-50%,35-55,0,30,652.0,7.0,,,
+363990,10,DDD,2013J,F,London Region,A Level or Equivalent,20-30%,0-35,2,60,70.0,5.0,1.0,29.0,0.0
+626132,12,DDD,2014J,M,South Region,Lower Than A Level,60-70%,0-35,0,60,808.0,9.0,1.0,80.0,0.0
+628938,7,CCC,2014B,M,West Midlands Region,A Level or Equivalent,0-10%,0-35,0,60,38.0,3.0,,,
+559019,16,FFF,2013B,M,East Anglian Region,Lower Than A Level,30-40%,0-35,0,120,16.0,2.0,,,
+369908,9,DDD,2013B,M,Scotland,HE Qualification,70-80%,35-55,0,60,1858.0,8.0,2.0,82.0,0.5
+694536,19,FFF,2014J,M,South East Region,A Level or Equivalent,60-70%,0-35,0,120,18.0,2.0,,,
+645126,15,EEE,2014J,M,East Midlands Region,HE Qualification,60-70%,0-35,0,60,549.0,8.0,1.0,96.0,0.0
+654913,6,BBB,2014J,F,West Midlands Region,Lower Than A Level,70-80%,35-55,0,120,,,,,
+628720,18,FFF,2014B,M,East Anglian Region,A Level or Equivalent,80-90%,0-35,0,60,188.0,5.0,1.0,82.0,0.0
+545991,10,DDD,2013J,M,Wales,A Level or Equivalent,70-80%,0-35,0,90,400.0,7.0,1.0,84.0,0.0
+260623,2,AAA,2014J,M,South East Region,Lower Than A Level,40-50%,0-35,0,60,501.0,8.0,1.0,69.0,0.0
+541838,3,BBB,2013B,M,West Midlands Region,Lower Than A Level,0-10%,0-35,0,60,48.0,4.0,1.0,37.0,0.0
+153788,7,CCC,2014B,M,North Western Region,No Formal quals,20-30%,0-35,0,90,357.0,6.0,,,
+575794,4,BBB,2013J,F,Wales,HE Qualification,70-80%,0-35,0,60,,,,,
+2461190,1,AAA,2013J,M,South Region,HE Qualification,70-80%,55<=,0,60,537.0,6.0,1.0,62.0,0.0
+694009,22,GGG,2014J,F,North Western Region,Lower Than A Level,20-30%,0-35,0,30,268.0,5.0,,,
+645730,22,GGG,2014J,F,East Anglian Region,Lower Than A Level,70-80%,35-55,0,30,104.0,3.0,,,
+648135,6,BBB,2014J,F,West Midlands Region,A Level or Equivalent,0-10%,0-35,0,60,99.0,4.0,1.0,100.0,0.0
+2088765,7,CCC,2014B,F,South Region,HE Qualification,90-100%,35-55,0,60,3798.0,8.0,2.0,83.0,0.5
+293712,4,BBB,2013J,F,East Midlands Region,A Level or Equivalent,40-50%,0-35,0,60,150.0,7.0,1.0,84.0,0.0
+685831,19,FFF,2014J,M,Ireland,A Level or Equivalent,70-80%,0-35,0,90,663.0,7.0,2.0,79.5,0.0
+654031,15,EEE,2014J,M,North Region,A Level or Equivalent,?,35-55,0,60,253.0,6.0,1.0,98.0,0.0
+498841,4,BBB,2013J,F,East Midlands Region,A Level or Equivalent,70-80%,0-35,0,120,73.0,2.0,1.0,75.0,0.0
+623579,18,FFF,2014B,M,North Western Region,A Level or Equivalent,30-40%,0-35,0,60,200.0,7.0,,,
+695825,19,FFF,2014J,M,North Region,Lower Than A Level,60-70%,0-35,0,60,887.0,7.0,1.0,60.0,0.0
+2616950,13,EEE,2013J,M,North Region,A Level or Equivalent,40-50%,0-35,0,60,504.0,5.0,,,
+155550,1,AAA,2013J,M,London Region,A Level or Equivalent,0-10%,35-55,0,420,475.0,6.0,1.0,75.0,0.0
+617309,14,EEE,2014B,M,Wales,A Level or Equivalent,30-40%,0-35,0,60,,,,,
+647888,8,CCC,2014J,M,South East Region,A Level or Equivalent,80-90%,0-35,0,60,120.0,4.0,1.0,78.0,1.0
+626198,18,FFF,2014B,F,North Western Region,A Level or Equivalent,40-50%,0-35,0,120,255.0,8.0,1.0,66.0,0.0
+266331,4,BBB,2013J,F,Scotland,A Level or Equivalent,90-100%,0-35,0,90,380.0,7.0,1.0,85.0,0.0

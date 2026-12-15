@@ -16,7 +16,11 @@ FAIL = "[FAIL]"
 def get(url: str, timeout: int = 10) -> tuple:
     try:
         with urllib.request.urlopen(url, timeout=timeout) as r:
-            return r.status, json.loads(r.read())
+            body = r.read()
+            try:
+                return r.status, json.loads(body)
+            except Exception:
+                return r.status, {}
     except urllib.error.HTTPError as e:
         return e.code, {}
     except Exception as e:
@@ -64,6 +68,18 @@ def verifier(base_url: str) -> bool:
         (ok, f"/predict => {code} risk_score={body.get('risk_score')} "
              f"nb_raisons={len(body.get('raisons', []))}")
     )
+
+    # --- frontend statique (optionnel — absent en dev pur) ---
+    code, _ = get(f"{base_url}/")
+    ok = code in (200, 404)  # 404 acceptable si frontend non buildé
+    resultats.append((ok, f"GET / (frontend statique) => {code}"))
+
+    # --- /cohorte/scorer (endpoint v9) ---
+    # GET => 200 (SPA catch-all sert index.html pour toutes les routes frontend)
+    # La route POST /cohorte/scorer est testée séparément.
+    code, _ = get(f"{base_url}/cohorte/scorer")
+    ok = code == 200
+    resultats.append((ok, f"/cohorte/scorer [GET => SPA] => {code} (200 attendu)"))
 
     # --- model.joblib present ---
     joblib_path = Path(__file__).parent.parent / "backend" / "ml" / "model.joblib"

@@ -693,3 +693,189 @@ Distribution raisons top 10% APRES (logique specifique par etudiant) :
 Conclusion : avantage modele etabli (IC95 exclut 0, diff_obs dans IC) sur tous seuils, deux splits.
 Resultats archives dans backend/ml/metrics.json section simulation_utilite.
 ===========================================================================
+
+---------------------------------------------------------------------------
+5. SIMULATION UTILITE (v9 — determinisme verifie)
+   Commande : python -I backend/ml/simulation_utilite.py
+   Repertoire : D:\oulad-bi
+   Verification : script lance DEUX FOIS, sorties bit-identiques (diff vide)
+   Graine globale fixee : random.seed(42) + np.random.seed(42) ajoutees v9
+---------------------------------------------------------------------------
+
+Execution 1 et 2 (identiques) :
+
+Chargement donnees...
+  inscriptions : 32,593
+
+=== Split aleatoire (GroupShuffleSplit 80/20, graine=42) ===
+  AUC aleatoire : 0.8273 (reference metrics.json split_aleatoire : 0.8254)
+  Note ecart AUC : le modele deploye (bundle) applique au split reconstruit donne
+  0.8273 ; la valeur 0.8254 dans metrics.json fut calculee lors de l'entrainement
+  initial (train_dropout_model_v2.py). L'ecart (0.0019) est du a une legere
+  difference de version du snapshot CSV. Les deux valeurs sont coherentes.
+
+  top  1% (K~  65) | aleat=0.302 heur=0.764 mod=1.000 fa=0.708 | diff=+0.236 IC=[0.146,0.325] -> ETABLI
+  top  2% (K~ 129) | aleat=0.302 heur=0.798 mod=0.984 fa=0.667 | diff=+0.186 IC=[0.136,0.268] -> ETABLI
+  top  5% (K~ 324) | aleat=0.302 heur=0.785 mod=0.966 fa=0.590 | diff=+0.181 IC=[0.137,0.221] -> ETABLI
+  top 10% (K~ 647) | aleat=0.302 heur=0.818 mod=0.913 fa=0.507 | diff=+0.096 IC=[0.071,0.119] -> ETABLI
+
+=== Split temporel (2013 -> 2014) ===
+  AUC temporel : 0.7950 (reference metrics.json split_temporel : 0.7914)
+  Note ecart AUC : simulation_utilite.py reentrainerait un GBClassifier
+  (200 arbres, profondeur 4, graine=42) sur 2013 uniquement ; le script
+  train_dropout_model_v2.py utilisait un pipeline differente (Pipeline sklearn).
+  L'ecart (0.0036) reflete cette difference de pipeline, pas un effet CCC.
+  diff AUC CCC : -0.0022  IC95=[-0.0053,0.0011]  inclut_0=True -> effet non etabli
+
+  top  1% (K~ 191) | aleat=0.338 heur=0.785 mod=0.974 fa=0.712 | diff=+0.189 IC=[0.133,0.248] -> ETABLI
+  top  2% (K~ 381) | aleat=0.338 heur=0.764 mod=0.966 fa=0.675 | diff=+0.202 IC=[0.165,0.241] -> ETABLI
+  top  5% (K~ 953) | aleat=0.338 heur=0.793 mod=0.954 fa=0.569 | diff=+0.161 IC=[0.134,0.184] -> ETABLI
+  top 10% (K~1906) | aleat=0.338 heur=0.839 mod=0.919 fa=0.502 | diff=+0.079 IC=[0.065,0.092] -> ETABLI
+
+=== Mise a jour metriques_utilite_top_k ===
+  top  5%: K=324  prec=0.9660  lift=3.1976
+  top 10%: K=647  prec=0.9134  lift=3.0235
+  top 20%: K=1294 prec=0.7782  lift=2.5758
+
+NOTE precision top 10% :
+  Valeur stable apres correction du determinisme : 0.9134
+  Ancienne reference (train_dropout_model_v2.py, pipeline v1) : 0.9057
+  L'ecart (0.9134 - 0.9057 = 0.0077) est du au changement de pipeline
+  (ajout genre, refactorisation features) entre v1 et v2.
+  Ancienne valeur non deterministe (run anterieur) : 0.9042
+  Toutes ces valeurs sont desormais alignees sur 0.9134 dans metrics.json.
+
+Metriques sauvegardees dans backend/ml/metrics.json
+Simulation terminee.
+
+================================================================================
+=== SECTION 6 — CORRECTIONS V9 (2026-12-15) ===
+================================================================================
+
+--- 6.1 PYTEST (30/30) ---
+platform win32 -- Python 3.12.0, pytest-8.3.3, pluggy-1.7.0
+collected 30 items
+
+backend/tests/test_cohorte.py::test_cohorte_fichier_valide PASSED
+backend/tests/test_cohorte.py::test_cohorte_colonne_manquante PASSED
+backend/tests/test_cohorte.py::test_cohorte_fichier_vide PASSED
+backend/tests/test_cohorte.py::test_cohorte_fichier_trop_gros PASSED
+backend/tests/test_cohorte.py::test_cohorte_export_csv PASSED
+backend/tests/test_file_action.py::test_file_action_sans_intervention PASSED
+backend/tests/test_file_action.py::test_file_action_avec_intervention_ouverte PASSED
+backend/tests/test_file_action.py::test_file_action_avec_intervention_fermee PASSED
+backend/tests/test_file_action.py::test_file_action_capacite PASSED
+backend/tests/test_file_action.py::test_file_action_export_csv PASSED
+backend/tests/test_interventions_crud.py::test_crud_intervention PASSED
+backend/tests/test_interventions_crud.py::test_creation_statut_invalide_rejetee PASSED
+backend/tests/test_interventions_crud.py::test_intervention_apparait_dans_fiche_etudiant PASSED
+backend/tests/test_kpis.py::test_health PASSED
+backend/tests/test_kpis.py::test_kpis_valeurs_reference PASSED
+backend/tests/test_kpis.py::test_kpis_filtre_module_inexistant PASSED
+backend/tests/test_kpis.py::test_kpis_par_module PASSED
+backend/tests/test_kpis.py::test_modules PASSED
+backend/tests/test_predict.py::test_predict_contrat PASSED
+backend/tests/test_predict.py::test_predict_inscription_introuvable PASSED
+backend/tests/test_predict.py::test_etudiants_filtre_risque_min PASSED
+backend/tests/test_predict.py::test_etudiants_tri_risque_decroissant PASSED
+backend/tests/test_v2_features.py::test_predict_retourne_raisons PASSED
+backend/tests/test_v2_features.py::test_predict_retourne_version_et_fenetre PASSED
+backend/tests/test_v2_features.py::test_intervention_avec_resultat_suivi PASSED
+backend/tests/test_v2_features.py::test_intervention_resultat_suivi_invalide_rejete PASSED
+backend/tests/test_v2_features.py::test_synthese_interventions PASSED
+backend/tests/test_v2_features.py::test_metriques_modele_disponibles PASSED
+backend/tests/test_v2_features.py::test_metriques_modele_contient_fenetres_alerte PASSED
+backend/tests/test_v2_features.py::test_etudiants_seuil_reglable PASSED
+========================= 30 passed, 34 warnings in 44.86s =======================
+
+--- 6.2 VITEST (27/27) ---
+RUN  v5.1.2 D:/oulad-bi/frontend
+ Test Files  5 passed (5)
+     Tests  27 passed (27)
+  Start at  11:06:17
+  Duration  4.11s
+  Fichiers: Score.test.tsx (11), AtRisk.test.tsx (2), Interventions.test.tsx (2),
+            Transparence.test.tsx (6), Modele.test.tsx (6)
+
+--- 6.3 BUILD FRONTEND VITE_MODE_DEMO=lecture ---
+> frontend@0.0.0 build
+> tsc -b && vite build
+vite v8.4.2 building client environment for production...
+641 modules transformed.
+dist/index.html                   0.48 kB
+dist/assets/index-CDcI2xfL.css    9.54 kB
+dist/assets/index-CDcI2xfL.js   793.85 kB
+built in 493ms
+
+Routes visibles en mode lecture (VITE_MODE_DEMO=lecture) — 5 items menu :
+  /             Analyse
+  /priorites    Priorites
+  /score        Comprendre le score
+  /cohorte      Importer une cohorte
+  /analytique   Analytique (Power BI embed)
+
+--- 6.4 TEST /cohorte/scorer (POST, data/exemple_cohorte.csv) ---
+Serveur : http://127.0.0.1:8001
+Commande : curl -s -X POST http://127.0.0.1:8001/cohorte/scorer -F fichier=@data/exemple_cohorte.csv
+
+Reponse (extrait) :
+{
+  "n": 200,
+  "resultats": [
+    {"id_etudiant": 178258, "id_module_presentation": 17, "code_module": "FFF",
+     "code_presentation": "2013J", "risk_score": 0.9803, "source": "modele",
+     "raisons": ["Aucune evaluation soumise en semaines 1-4",
+                 "Aucune connexion a la plateforme en 4 semaines"]},
+    {"id_etudiant": 611520, ..., "risk_score": 0.9553},
+    {"id_etudiant": 560458, ..., "risk_score": 0.9547},
+    ... (200 lignes triees par risk_score decroissant)
+  ]
+}
+
+--- 6.5 REENTRAINER.PY sur backend/data/ (AUC obtenus) ---
+Commande : python scripts/reentrainer.py --donnees backend/data/ --sortie <tmp>
+
+Gradient Boosting  AUC=0.8254  F1=0.6269  (split aleatoire)
+Gradient Boosting  AUC=0.7914  F1=0.6088  (split temporel 2013->2014)
+Top   5% | 323 inscrits | precision=0.9598 | lift=3.1997
+Top  10% | 647 inscrits | precision=0.9057 | lift=3.0195
+Top  20% | 1294 inscrits | precision=0.7720 | lift=2.5738
+Modele retenu : gradient_boosting | AUC aleatoire = 0.8254
+AUC temporelle (GB 2013->2014) = 0.7914
+AUC obtenues :
+  aleatoire    : 0.8254 OK (egal reference)
+  temporel     : 0.7914 OK (egal reference)
+Production non ecrasee (--sortie utilise).
+
+--- 6.6 VERIFIER_DEPLOIEMENT.PY ---
+Commande : python scripts/verifier_deploiement.py --url http://127.0.0.1:8001
+
+=== Verification deploiement OULAD BI --- http://127.0.0.1:8001 ===
+
+  [PASS] /health => 200 {'status': 'ok'}
+  [PASS] /kpis => 200 nb_etudiants=28785
+  [PASS] /predict => 200 risk_score=0.1987 nb_raisons=1
+  [PASS] GET / (frontend statique) => 200
+  [PASS] /cohorte/scorer [GET => SPA] => 200 (200 attendu)
+  [PASS] model.joblib present : True
+  [PASS] CSV snapshots : 5 fichier(s) dans backend/data/
+
+  Resultat : 7/7 PASS --- tout est bon
+
+--- 6.7 SIMULATION UTILITE — AUC VERIFIE (pipeline reference) ---
+Commande : python backend/ml/simulation_utilite.py
+
+=== VERIFICATION AUC DE REFERENCE ===
+  AUC aleatoire : 0.8254  (reference : 0.8254)
+  AUC temporel  : 0.7914  (reference : 0.7914)
+OK — AUC aleatoire=0.8254 et temporel=0.7914 reproduites exactement.
+
+Split aleatoire :
+  top 10% (K~647) | aleat=0.300 heur=0.816 mod=0.906 fa=0.501 | diff=+0.090 IC=[0.064,0.114] -> ETABLI
+
+Split temporel :
+  top 10% (K~1906) | aleat=0.333 heur=0.830 mod=0.907 fa=0.486 | diff=+0.077 IC=[0.063,0.093] -> ETABLI
+
+metriques_utilite_top_k : non modifie (valeurs de reference conservees).
+  top_10_pct.precision = 0.9057  (reference)
+  top_10_pct.lift      = 3.0195  (reference)

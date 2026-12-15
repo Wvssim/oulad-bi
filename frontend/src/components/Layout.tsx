@@ -1,19 +1,63 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 
-const LIENS = [
+const MODE_DEMO = import.meta.env.VITE_MODE_DEMO === "lecture";
+
+const LIENS_PRINCIPAUX = [
   {
     vers: "/",
-    libelle: "Tableau de bord",
+    libelle: "Analyse",
     icone: (
       <svg className="nav-icone" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
-        <rect x="1" y="1" width="6" height="6" rx="1.5" />
-        <rect x="9" y="1" width="6" height="6" rx="1.5" />
-        <rect x="1" y="9" width="6" height="6" rx="1.5" />
-        <rect x="9" y="9" width="6" height="6" rx="1.5" />
+        <path d="M2 12l4-4 3 3 5-6" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     ),
   },
+  {
+    vers: "/analytique",
+    libelle: "Analytique",
+    icone: (
+      <svg className="nav-icone" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+        <rect x="2" y="2" width="12" height="12" rx="1" />
+        <path d="M5 10l2-3 2 2 2-4" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    ),
+  },
+  {
+    vers: "/priorites",
+    libelle: "Priorités",
+    icone: (
+      <svg className="nav-icone" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+        <rect x="2" y="3" width="12" height="2" rx="1" />
+        <rect x="2" y="7" width="9" height="2" rx="1" />
+        <rect x="2" y="11" width="6" height="2" rx="1" />
+      </svg>
+    ),
+  },
+  {
+    vers: "/score",
+    libelle: "Comprendre le score",
+    icone: (
+      <svg className="nav-icone" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+        <circle cx="8" cy="8" r="6" />
+        <path d="M8 5v1" strokeLinecap="round" />
+        <path d="M8 8v4" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  {
+    vers: "/cohorte",
+    libelle: "Importer une cohorte",
+    icone: (
+      <svg className="nav-icone" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+        <path d="M8 2v8M5 7l3 3 3-3" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M2 13h12" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+];
+
+const LIENS_COMPLETS = [
   {
     vers: "/etudiants",
     libelle: "Étudiants",
@@ -44,44 +88,11 @@ const LIENS = [
       </svg>
     ),
   },
-  {
-    vers: "/analytique",
-    libelle: "Analytique",
-    icone: (
-      <svg className="nav-icone" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
-        <path d="M2 12l4-4 3 3 5-6" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    ),
-  },
-  {
-    vers: "/modele",
-    libelle: "Modèle ML",
-    icone: (
-      <svg className="nav-icone" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
-        <circle cx="4" cy="8" r="2" />
-        <circle cx="12" cy="4" r="2" />
-        <circle cx="12" cy="12" r="2" />
-        <path d="M6 7.5l4-2.5M6 8.5l4 2.5" />
-      </svg>
-    ),
-  },
-  {
-    vers: "/transparence",
-    libelle: "Transparence",
-    icone: (
-      <svg className="nav-icone" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
-        <circle cx="8" cy="8" r="6" />
-        <path d="M8 5v1" strokeLinecap="round" />
-        <path d="M8 8v4" strokeLinecap="round" />
-      </svg>
-    ),
-  },
 ];
 
 function LogoIcone() {
   return (
     <svg viewBox="0 0 20 20" fill="currentColor" width="22" height="22" className="logo-svg">
-      {/* graduation cap (mortarboard) */}
       <polygon points="10,2.5 1,7 10,11.5 19,7" opacity="0.95" />
       <path
         d="M5.5 9 V14 C5.5 15.9 7.5 17.5 10 17.5 C12.5 17.5 14.5 15.9 14.5 14 V9"
@@ -132,10 +143,13 @@ export default function Layout() {
     localStorage.setItem("theme", theme);
   }, [theme]);
 
+  const liensAffiches = MODE_DEMO
+    ? LIENS_PRINCIPAUX
+    : [...LIENS_PRINCIPAUX, ...LIENS_COMPLETS];
+
   return (
     <div className="app-shell">
       <aside className={`barre-laterale ${ouvert ? "ouverte" : ""}`}>
-        {/* Logo */}
         <div className="logo">
           <LogoIcone />
           <div className="logo-textes">
@@ -151,7 +165,6 @@ export default function Layout() {
           </button>
         </div>
 
-        {/* Bouton hamburger mobile */}
         <button
           className="barre-mobile"
           onClick={() => setOuvert((o) => !o)}
@@ -160,9 +173,8 @@ export default function Layout() {
           ☰
         </button>
 
-        {/* Navigation */}
         <nav className="nav-principale" onClick={() => setOuvert(false)}>
-          {LIENS.map((lien) => (
+          {liensAffiches.map((lien) => (
             <NavLink
               key={lien.vers}
               to={lien.vers}
@@ -175,7 +187,6 @@ export default function Layout() {
           ))}
         </nav>
 
-        {/* Footer sidebar */}
         <div className="sidebar-footer">
           <div>EMSI Casablanca · DDSI</div>
           <div>OULAD 2013 – 2014</div>
