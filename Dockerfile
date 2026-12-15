@@ -16,7 +16,7 @@ COPY frontend/ ./
 # Pour déployer avec toutes les routes : --build-arg VITE_MODE_DEMO=""
 ARG VITE_API_URL=""
 ARG VITE_MODE_DEMO="lecture"
-ARG VITE_POWERBI_EMBED_URL=""
+ARG VITE_POWERBI_EMBED_URL="https://app.powerbi.com/reportEmbed?reportId=48ccc17d-23b2-40c5-a0c4-19bd220116db&autoAuth=true"
 ENV VITE_API_URL=${VITE_API_URL}
 ENV VITE_MODE_DEMO=${VITE_MODE_DEMO}
 ENV VITE_POWERBI_EMBED_URL=${VITE_POWERBI_EMBED_URL}
