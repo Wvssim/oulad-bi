@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Bar,
   BarChart,
@@ -51,6 +51,25 @@ export default function Dashboard() {
   const [annee, setAnnee] = useState("");
   const [periode, setPeriode] = useState("");
   const [tri, setTri] = useState<Tri>("alpha");
+  const [panneau, setPanneau] = useState(false);
+  const pannTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const EXPLICATIONS: Record<Tri, { titre: string; corps: string }> = {
+    alpha:    { titre: "", corps: "" },
+    abandon:  { titre: "Tri : taux d'abandon ↓", corps: "Les modules avec le plus fort taux d'abandon apparaissent en premier — idéal pour identifier les parcours à risque." },
+    reussite: { titre: "Tri : taux de réussite ↓", corps: "Les modules les plus performants sont mis en avant — utile pour identifier les bonnes pratiques pédagogiques." },
+    echec:    { titre: "Tri : taux d'échec ↓", corps: "Les modules avec le plus d'échecs apparaissent en premier — priorité d'intervention identifiée." },
+  };
+
+  function changerTri(t: Tri) {
+    setTri(t);
+    if (t === "alpha") { setPanneau(false); return; }
+    setPanneau(true);
+    if (pannTimer.current) clearTimeout(pannTimer.current);
+    pannTimer.current = setTimeout(() => setPanneau(false), 6000);
+  }
+
+  useEffect(() => () => { if (pannTimer.current) clearTimeout(pannTimer.current); }, []);
 
   const filtresActifs = codeModule !== "" || annee !== "" || periode !== "";
 
@@ -203,12 +222,15 @@ export default function Dashboard() {
             {(["alpha", "abandon", "reussite", "echec"] as Tri[]).map((t) => (
               <button
                 key={t}
-                onClick={() => setTri(t)}
+                onClick={() => changerTri(t)}
                 style={{
                   padding: "4px 10px", borderRadius: 5, fontSize: 12, cursor: "pointer",
                   border: `1px solid ${tri === t ? "var(--texte)" : "var(--bord)"}`,
                   background: tri === t ? (isLight ? "#1e293b" : "rgba(255,255,255,0.1)") : "transparent",
                   color: tri === t ? "#fff" : "var(--sous-texte)",
+                  transition: "all 0.18s ease",
+                  transform: tri === t ? "scale(1.07)" : "scale(1)",
+                  boxShadow: tri === t ? (isLight ? "0 2px 8px rgba(0,0,0,0.18)" : "0 2px 8px rgba(255,255,255,0.1)") : "none",
                 }}
               >
                 {t === "alpha" ? "A→Z" : t === "abandon" ? "Abandon" : t === "reussite" ? "Réussite" : "Échec"}
@@ -279,6 +301,30 @@ export default function Dashboard() {
             )}
           </>
         )}
+      </div>
+
+      {/* Panneau explicatif jury — bas à droite, disparaît après 6 s */}
+      <div style={{
+        position: "fixed", bottom: 28, right: 28, zIndex: 999,
+        maxWidth: 320, padding: "14px 18px", borderRadius: 12,
+        background: isLight ? "#1e293b" : "#f0f0f0",
+        color: isLight ? "#f0f0f0" : "#1e293b",
+        boxShadow: "0 8px 32px rgba(0,0,0,0.35)",
+        transition: "opacity 0.4s ease, transform 0.4s ease",
+        opacity: panneau ? 1 : 0,
+        transform: panneau ? "translateY(0)" : "translateY(16px)",
+        pointerEvents: panneau ? "auto" : "none",
+      }}>
+        <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 6 }}>
+          {EXPLICATIONS[tri].titre}
+        </div>
+        <div style={{ fontSize: 12, lineHeight: 1.5, opacity: 0.85 }}>
+          {EXPLICATIONS[tri].corps}
+        </div>
+        <button
+          onClick={() => setPanneau(false)}
+          style={{ position: "absolute", top: 8, right: 10, background: "none", border: "none", cursor: "pointer", fontSize: 14, opacity: 0.5, color: "inherit" }}
+        >×</button>
       </div>
     </div>
   );
