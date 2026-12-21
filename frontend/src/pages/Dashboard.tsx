@@ -129,13 +129,13 @@ export default function Dashboard() {
         <select value={annee} onChange={(e) => setAnnee(e.target.value)}>
           <option value="">Toutes les années</option>
           {annees.map((a) => (
-            <option key={a} value={a}>{a}</option>
+            <option key={a} value={a}>Année {a}</option>
           ))}
         </select>
         <select value={periode} onChange={(e) => setPeriode(e.target.value)}>
           <option value="">Toutes les périodes</option>
           {periodes.map((p) => (
-            <option key={p} value={p}>Période {p}</option>
+            <option key={p} value={p}>{PERIODE_LABELS[p] ?? `Période ${p}`}</option>
           ))}
         </select>
         {filtresActifs && (
@@ -200,7 +200,7 @@ export default function Dashboard() {
           <h3 style={{ margin: 0 }}>Réussite / abandon / échec par module (%)</h3>
           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
             <span style={{ fontSize: 12, color: "var(--sous-texte)" }}>Trier par :</span>
-            {(["alpha", "reussite", "abandon", "echec"] as Tri[]).map((t) => (
+            {(["alpha", "abandon", "reussite", "echec"] as Tri[]).map((t) => (
               <button
                 key={t}
                 onClick={() => setTri(t)}
@@ -211,7 +211,7 @@ export default function Dashboard() {
                   color: tri === t ? "#fff" : "var(--sous-texte)",
                 }}
               >
-                {t === "alpha" ? "A→Z" : t === "reussite" ? "Réussite" : t === "abandon" ? "Abandon" : "Échec"}
+                {t === "alpha" ? "A→Z" : t === "abandon" ? "Abandon" : t === "reussite" ? "Réussite" : "Échec"}
               </button>
             ))}
           </div>
