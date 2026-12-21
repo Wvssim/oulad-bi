@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+import logging
+import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.config import ALLOWED_ORIGINS
@@ -13,8 +15,16 @@ from app.data_loader import charger_donnees
 from app.db import init_db
 from app.routers import cohorte, etudiants, file_action, health, interventions, kpis, modele, modules, predict
 
-# Répertoire du build Vite (optionnel : absent en dev ou en test)
-_FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+logger = logging.getLogger(__name__)
+
+# Cherche le dist Vite dans plusieurs emplacements possibles (dev vs Docker)
+_CANDIDATES = [
+    Path("/app/frontend/dist"),
+    Path(__file__).resolve().parents[2] / "frontend" / "dist",
+    Path(__file__).resolve().parents[1] / "frontend" / "dist",
+]
+_FRONTEND_DIST: Path | None = next((p for p in _CANDIDATES if p.is_dir()), None)
+logger.info("Frontend dist: %s (trouvé: %s)", _FRONTEND_DIST, _FRONTEND_DIST is not None)
 
 
 @asynccontextmanager
@@ -49,9 +59,27 @@ app.include_router(modele.router)
 app.include_router(file_action.router)
 app.include_router(cohorte.router)
 
+# Route de diagnostic (à supprimer après validation Railway)
+@app.get("/_debug", include_in_schema=False)
+async def debug_dist() -> JSONResponse:
+    info: dict = {
+        "cwd": os.getcwd(),
+        "file": str(Path(__file__).resolve()),
+        "candidates": [str(p) for p in _CANDIDATES],
+        "found": str(_FRONTEND_DIST),
+    }
+    if _FRONTEND_DIST:
+        try:
+            info["contents"] = os.listdir(str(_FRONTEND_DIST))
+        except Exception as exc:
+            info["error"] = str(exc)
+    return JSONResponse(info)
+
 # Sert les assets statiques Vite puis le SPA index.html en fallback
-if _FRONTEND_DIST.is_dir():
-    app.mount("/assets", StaticFiles(directory=str(_FRONTEND_DIST / "assets")), name="assets")
+if _FRONTEND_DIST is not None:
+    dist_assets = _FRONTEND_DIST / "assets"
+    if dist_assets.is_dir():
+        app.mount("/assets", StaticFiles(directory=str(dist_assets)), name="assets")
 
     @app.get("/", include_in_schema=False)
     async def serve_root() -> FileResponse:
