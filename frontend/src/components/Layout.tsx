@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 
-const MODE_DEMO = import.meta.env.VITE_MODE_DEMO === "lecture";
+const MODE_DEMO = true; // soutenance : 5 menus principaux uniquement
 
 const LIENS_PRINCIPAUX = [
   {
