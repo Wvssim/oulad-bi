@@ -13,7 +13,7 @@
 Projet de Fin d'Année — 5ᵉ année filière DDSI, EMSI Casablanca.
 
 - **Binôme** : Wassim Lazim, Marouane Essadouni
-- **Encadrante** : Soumia Ounacer
+- **Encadrante** : Soumaia Ounacer
 - **Rendu** : 22 décembre 2026
 - **Jeu de données** : [OULAD](https://analyse.kmi.open.ac.uk/open_dataset) (Open University Learning Analytics Dataset)
 
