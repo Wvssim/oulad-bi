@@ -1,5 +1,13 @@
-import { useEffect, useState } from "react";
-import { NavLink, Outlet } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
+
+const INFOS_PAGE: Record<string, { titre: string; corps: string }> = {
+  "/":           { titre: "Analyse — Vue globale", corps: "KPI globaux et répartition des résultats par module. Utilisez les boutons de tri pour identifier les modules à risque." },
+  "/analytique": { titre: "Analytique — Power BI", corps: "Rapport interactif Power BI : explorez les données en profondeur avec filtres et drill-down." },
+  "/priorites":  { titre: "Priorités — Étudiants à risque", corps: "Liste classée par score de risque. Les étudiants en haut nécessitent une intervention prioritaire." },
+  "/score":      { titre: "Comprendre le score", corps: "Modèle Gradient Boosting (AUC 0.825). Les facteurs SHAP expliquent la contribution de chaque variable au score." },
+  "/cohorte":    { titre: "Importer une cohorte", corps: "Importez un fichier CSV d'étudiants pour obtenir leurs scores de risque individuels en temps réel." },
+};
 
 const MODE_DEMO = true; // soutenance : 5 menus principaux uniquement
 
@@ -130,6 +138,7 @@ function LuneIcone() {
 }
 
 export default function Layout() {
+  const location = useLocation();
   const [ouvert, setOuvert] = useState(false);
   const [theme, setTheme] = useState<"dark" | "light">(() => {
 
@@ -143,6 +152,20 @@ export default function Layout() {
     document.documentElement.setAttribute("data-theme", theme);
     localStorage.setItem("theme", theme);
   }, [theme]);
+
+  const [panneau, setPanneau] = useState(false);
+  const [infoPage, setInfoPage] = useState({ titre: "", corps: "" });
+  const pannTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    const info = INFOS_PAGE[location.pathname];
+    if (!info) return;
+    setInfoPage(info);
+    setPanneau(true);
+    if (pannTimer.current) clearTimeout(pannTimer.current);
+    pannTimer.current = setTimeout(() => setPanneau(false), 6000);
+    return () => { if (pannTimer.current) clearTimeout(pannTimer.current); };
+  }, [location.pathname]);
 
   useEffect(() => {
     function onClic(e: MouseEvent) {
@@ -210,6 +233,26 @@ export default function Layout() {
       <main className="contenu">
         <Outlet />
       </main>
+
+      {/* Panneau jury navigation — bas à droite */}
+      <div style={{
+        position: "fixed", bottom: 28, right: 28, zIndex: 999,
+        maxWidth: 320, padding: "14px 18px", borderRadius: 12,
+        background: theme === "light" ? "#1e293b" : "#f0f0f0",
+        color: theme === "light" ? "#f0f0f0" : "#1e293b",
+        boxShadow: "0 8px 32px rgba(0,0,0,0.35)",
+        transition: "opacity 0.4s ease, transform 0.4s ease",
+        opacity: panneau ? 1 : 0,
+        transform: panneau ? "translateY(0)" : "translateY(16px)",
+        pointerEvents: panneau ? "auto" : "none",
+      }}>
+        <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 6 }}>{infoPage.titre}</div>
+        <div style={{ fontSize: 12, lineHeight: 1.5, opacity: 0.85 }}>{infoPage.corps}</div>
+        <button
+          onClick={() => setPanneau(false)}
+          style={{ position: "absolute", top: 8, right: 10, background: "none", border: "none", cursor: "pointer", fontSize: 14, opacity: 0.5, color: "inherit" }}
+        >×</button>
+      </div>
     </div>
   );
 }
