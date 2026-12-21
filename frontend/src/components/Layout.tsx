@@ -132,6 +132,7 @@ function LuneIcone() {
 export default function Layout() {
   const [ouvert, setOuvert] = useState(false);
   const [theme, setTheme] = useState<"dark" | "light">(() => {
+
     const saved = localStorage.getItem("theme") as "dark" | "light" | null;
     const initial = saved ?? "dark";
     document.documentElement.setAttribute("data-theme", initial);
@@ -142,6 +143,19 @@ export default function Layout() {
     document.documentElement.setAttribute("data-theme", theme);
     localStorage.setItem("theme", theme);
   }, [theme]);
+
+  useEffect(() => {
+    function onClic(e: MouseEvent) {
+      const el = document.createElement("div");
+      el.className = "click-ripple";
+      el.style.left = `${e.clientX}px`;
+      el.style.top  = `${e.clientY}px`;
+      document.body.appendChild(el);
+      el.addEventListener("animationend", () => el.remove());
+    }
+    document.addEventListener("click", onClic);
+    return () => document.removeEventListener("click", onClic);
+  }, []);
 
   const liensAffiches = MODE_DEMO
     ? LIENS_PRINCIPAUX
