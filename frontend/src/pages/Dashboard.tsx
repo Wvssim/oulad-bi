@@ -17,6 +17,19 @@ import { useTheme } from "../hooks/useTheme";
 
 type Tri = "alpha" | "reussite" | "abandon" | "echec";
 
+const MODULE_LABELS: Record<string, string> = {
+  AAA: "Cours 1", BBB: "Cours 2", CCC: "Cours 3", DDD: "Cours 4",
+  EEE: "Cours 5", FFF: "Cours 6", GGG: "Cours 7",
+};
+const PERIODE_LABELS: Record<string, string> = { B: "Fév.", J: "Oct." };
+
+function labelModule(code: string, pres: string): string {
+  const nom = MODULE_LABELS[code] ?? code;
+  const annee = String(pres).slice(0, 4);
+  const sem = PERIODE_LABELS[String(pres).slice(-1)] ?? String(pres).slice(-1);
+  return `${nom} — ${sem} ${annee}`;
+}
+
 export default function Dashboard() {
   const theme = useTheme();
   const isLight = theme === "light";
@@ -71,7 +84,7 @@ export default function Dashboard() {
       .filter((m) => !periode || String(m.code_presentation).endsWith(periode))
       .filter((m) => !codeModule || m.code_module === codeModule)
       .map((m) => ({
-        module: `${m.code_module} ${m.code_presentation}`,
+        module: labelModule(m.code_module, String(m.code_presentation)),
         "Réussite": Math.round(m.taux_reussite * 1000) / 10,
         "Abandon":  Math.round(m.taux_abandon  * 1000) / 10,
         "Échec":    Math.round(m.taux_echec    * 1000) / 10,
@@ -110,7 +123,7 @@ export default function Dashboard() {
         <select value={codeModule} onChange={(e) => setCodeModule(e.target.value)}>
           <option value="">Tous les modules</option>
           {codesModule.map((c) => (
-            <option key={c} value={c}>{c}</option>
+            <option key={c} value={c}>{MODULE_LABELS[c] ?? c}</option>
           ))}
         </select>
         <select value={annee} onChange={(e) => setAnnee(e.target.value)}>
@@ -211,7 +224,7 @@ export default function Dashboard() {
             <ResponsiveContainer width="100%" height={360}>
               <BarChart data={donneesGraphique} margin={{ top: 4, right: 8, left: 0, bottom: 40 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke={gridColor} />
-                <XAxis dataKey="module" angle={-35} textAnchor="end" interval={0} height={70} fontSize={12} stroke={isLight ? "#a1a1aa" : "#52525b"} tick={{ fill: isLight ? "#71717a" : "#71717a" }} />
+                <XAxis dataKey="module" angle={-40} textAnchor="end" interval={0} height={80} fontSize={11} stroke={isLight ? "#a1a1aa" : "#52525b"} tick={{ fill: isLight ? "#71717a" : "#71717a" }} />
                 <YAxis unit="%" fontSize={12} stroke={isLight ? "#a1a1aa" : "#52525b"} tick={{ fill: isLight ? "#71717a" : "#71717a" }} domain={[0, 100]} />
                 <Tooltip
                   formatter={(v, name, props) => [`${v} % (${(props.payload as { nb: number }).nb} inscrits)`, name]}
@@ -226,6 +239,10 @@ export default function Dashboard() {
                 <Bar dataKey="Échec"    fill={barEchec}    radius={[3, 3, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
+
+            <div style={{ fontSize: 11, color: "var(--sous-texte)", marginTop: 6, fontStyle: "italic" }}>
+              Codes anonymisés — dataset Open University UK (OULAD 2013-2014). Fév. = session février · Oct. = session octobre.
+            </div>
 
             {top3Risque.length > 0 && (
               <div style={{ marginTop: 20 }}>

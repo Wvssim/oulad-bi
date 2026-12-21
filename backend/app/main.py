@@ -7,7 +7,7 @@ from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.config import ALLOWED_ORIGINS
@@ -81,10 +81,23 @@ if _FRONTEND_DIST is not None:
     if dist_assets.is_dir():
         app.mount("/assets", StaticFiles(directory=str(dist_assets)), name="assets")
 
+    _INDEX_PATH = _FRONTEND_DIST / "index.html"
+
+    def _serve_index() -> HTMLResponse:
+        content = _INDEX_PATH.read_bytes()
+        return HTMLResponse(
+            content=content,
+            headers={
+                "Cache-Control": "no-cache, no-store, must-revalidate",
+                "Pragma": "no-cache",
+                "Expires": "0",
+            },
+        )
+
     @app.get("/", include_in_schema=False)
-    async def serve_root() -> FileResponse:
-        return FileResponse(str(_FRONTEND_DIST / "index.html"))
+    async def serve_root() -> HTMLResponse:
+        return _serve_index()
 
     @app.get("/{full_path:path}", include_in_schema=False)
-    async def serve_spa(full_path: str) -> FileResponse:
-        return FileResponse(str(_FRONTEND_DIST / "index.html"))
+    async def serve_spa(full_path: str) -> HTMLResponse:
+        return _serve_index()
