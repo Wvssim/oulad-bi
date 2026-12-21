@@ -59,6 +59,4 @@ assets_rapport_pfa.zip
 # backend/data/*.csv  <- inclus intentionnellement
 backend/data/*.parquet
 
-# Vidéos demo (trop lourd pour git)
-demo/
 scripts/demo_video/

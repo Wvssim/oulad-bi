@@ -2,6 +2,14 @@
 
 [![CI](https://github.com/Wvssim/oulad-bi/actions/workflows/ci.yml/badge.svg)](https://github.com/Wvssim/oulad-bi/actions/workflows/ci.yml)
 
+## Démo
+
+![Aperçu de l'application](demo/demo.gif)
+
+▶ [Voir la démo complète (MP4)](demo/demo.mp4)
+
+---
+
 Projet de Fin d'Année — 5ᵉ année filière DDSI, EMSI Casablanca.
 
 - **Binôme** : Wassim Lazim, Marouane Essadouni

@@ -694,22 +694,3 @@ tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
 [data-theme="light"] .btn-theme:hover {
   background: rgba(0, 0, 0, 0.06);
 }
-
-/* ── Ripple clic souris (screen record) ─────────────────── */
-.click-ripple {
-  position: fixed;
-  pointer-events: none;
-  border-radius: 50%;
-  width: 48px;
-  height: 48px;
-  margin-left: -24px;
-  margin-top: -24px;
-  background: rgba(59, 130, 246, 0.45);
-  border: 2px solid rgba(59, 130, 246, 0.8);
-  z-index: 99999;
-  animation: click-ripple-anim 0.55s ease-out forwards;
-}
-@keyframes click-ripple-anim {
-  0%   { transform: scale(0.3); opacity: 1; }
-  100% { transform: scale(2.2); opacity: 0; }
-}
