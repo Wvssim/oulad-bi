@@ -221,7 +221,7 @@ export default function Dashboard() {
         {parModuleReq.donnees && donneesGraphique.length === 0 && <Vide />}
         {parModuleReq.donnees && donneesGraphique.length > 0 && (
           <>
-            <ResponsiveContainer width="100%" height={360}>
+            <ResponsiveContainer width="100%" height={360} style={{ transition: "opacity 0.3s" }}>
               <BarChart data={donneesGraphique} margin={{ top: 4, right: 8, left: 0, bottom: 40 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke={gridColor} />
                 <XAxis dataKey="module" angle={-40} textAnchor="end" interval={0} height={80} fontSize={11} stroke={isLight ? "#a1a1aa" : "#52525b"} tick={{ fill: isLight ? "#71717a" : "#71717a" }} />
@@ -240,8 +240,22 @@ export default function Dashboard() {
               </BarChart>
             </ResponsiveContainer>
 
-            <div style={{ fontSize: 11, color: "var(--sous-texte)", marginTop: 6, fontStyle: "italic" }}>
-              Codes anonymisés — dataset Open University UK (OULAD 2013-2014). Fév. = session février · Oct. = session octobre.
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginTop: 6, flexWrap: "wrap", gap: 4 }}>
+              <div style={{ fontSize: 11, color: "var(--sous-texte)", fontStyle: "italic" }}>
+                Codes anonymisés — dataset Open University UK (OULAD 2013-2014). Fév. = session février · Oct. = session octobre.
+              </div>
+              {tri !== "alpha" && (
+                <div style={{
+                  fontSize: 11, padding: "3px 10px", borderRadius: 20,
+                  background: isLight ? "rgba(0,0,0,0.06)" : "rgba(255,255,255,0.08)",
+                  color: "var(--sous-texte)", border: `1px solid ${isLight ? "rgba(0,0,0,0.1)" : "rgba(255,255,255,0.1)"}`,
+                  whiteSpace: "nowrap",
+                }}>
+                  {tri === "abandon"  ? "↓ Trié : taux d'abandon le plus élevé d'abord"
+                 : tri === "reussite" ? "↓ Trié : taux de réussite le plus élevé d'abord"
+                 :                      "↓ Trié : taux d'échec le plus élevé d'abord"}
+                </div>
+              )}
             </div>
 
             {top3Risque.length > 0 && (
